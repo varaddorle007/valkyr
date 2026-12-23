@@ -1,0 +1,14 @@
+# private: never upload
+/data/
+/phone/deckhand.keystore
+/phone/keystore-password.txt
+*.keystore
+*.dat
+# made by the builds, they are in the releases
+/build/
+/Deckhand.exe
+/Deckhand.apk
+/dhlight.exe
+*.idsig
+*.obj
+*.tmp

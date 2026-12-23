@@ -1,0 +1,8 @@
+// Test helper: catches ONLY keys and mouse events made by programs (never the person's own), writes them down and stops them,
+// so that Deckhand's keys can be checked without anything happening on the PC. Usage: keywatch.exe seconds outfile
+#include <windows.h>
+#include <stdio.h>
+static FILE* f; static DWORD t0;
+static LRESULT CALLBACK K(int c, WPARAM w, LPARAM l) { auto k = (KBDLLHOOKSTRUCT*)l; if (c == HC_ACTION && (k->flags & LLKHF_INJECTED)) { if (k->vkCode == VK_PACKET) fprintf(f, "%5lu char U+%04X %s\n", GetTickCount() - t0, k->scanCode, w == WM_KEYUP || w == WM_SYSKEYUP ? "up" : "down"); else fprintf(f, "%5lu key %02X %s\n", GetTickCount() - t0, k->vkCode, w == WM_KEYUP || w == WM_SYSKEYUP ? "up" : "down"); fflush(f); return 1; } return CallNextHookEx(0, c, w, l); }
+static LRESULT CALLBACK M(int c, WPARAM w, LPARAM l) { auto m = (MSLLHOOKSTRUCT*)l; if (c == HC_ACTION && (m->flags & LLMHF_INJECTED)) { POINT p; GetCursorPos(&p); fprintf(f, "%5lu mouse %04X dx=%ld dy=%ld data=%d\n", GetTickCount() - t0, (int)w, m->pt.x - p.x, m->pt.y - p.y, (short)HIWORD(m->mouseData)); fflush(f); return 1; } return CallNextHookEx(0, c, w, l); }
+int main(int n, char** v) { SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS); SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL); fopen_s(&f, v[2], "w"); t0 = GetTickCount(); HHOOK a = SetWindowsHookExW(WH_KEYBOARD_LL, K, GetModuleHandleW(0), 0), b = SetWindowsHookExW(WH_MOUSE_LL, M, GetModuleHandleW(0), 0); fprintf(f, "hooks %d %d\n", !!a, !!b); fflush(f); SetTimer(0, 1, atoi(v[1]) * 1000, 0); MSG m; while (GetMessageW(&m, 0, 0, 0) && m.message != WM_TIMER) DispatchMessageW(&m); UnhookWindowsHookEx(a); UnhookWindowsHookEx(b); fclose(f); }

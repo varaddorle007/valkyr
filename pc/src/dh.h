@@ -1,0 +1,71 @@
+// Deckhand (PC side) - shared types
+#pragma once
+#ifndef UNICODE
+#define UNICODE
+#define _UNICODE
+#endif
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <math.h>
+#include <string>
+#include <vector>
+#include <map>
+#include <functional>
+typedef std::string S; typedef std::wstring W; typedef std::vector<BYTE> Bytes;
+#define APPNAME L"Deckhand"
+#ifdef DH_TEST
+#define TAG L"Test"       // so the test build and the real one do not meet
+bool dry(const std::string& what);
+#else
+#define TAG L""
+#endif
+#define PORT_TCP 47815
+#define PORT_UDP 47816
+
+// ---- text ----
+W wide(const S& s); S utf8(const W& w); S fmt(const char* f, ...); W wfmt(const wchar_t* f, ...);
+S jstr(const S& s);                                   // a quoted JSON string
+inline S jstr(const W& w) { return jstr(utf8(w)); }
+struct J {                                            // small JSON reader
+    enum T { Nul, Bool, Num, Str, Arr, Obj } t = Nul; double n = 0; S s; std::vector<J> a; std::map<S, J> o;
+    const J& operator[](const char* k) const { static J z; auto i = o.find(k); return i == o.end() ? z : i->second; }
+    bool has(const char* k) const { return o.count(k) != 0; }
+    int i(int d = 0) const { return t == Num || t == Bool ? (int)n : d; }
+    static bool parse(const S& in, J& out);
+};
+W exeDir(); W dataFile(const wchar_t* n);              // where Deckhand keeps its few settings
+bool lightThere(); void askAdmin(HWND w, bool on); bool autoStart(); void setAuto(bool on);     // main.cpp
+bool readFile(const W& p, Bytes& b); bool writeFile(const W& p, const void* d, size_t n);
+
+// ---- crypto ----
+namespace cr {
+    void rnd(void* p, size_t n);
+    void sha(const Bytes& in, BYTE out[32]);
+    void hmac(const BYTE* key, size_t kn, const Bytes& in, BYTE out[32]);
+    struct Pair { void* key = 0; BYTE pub[65]; };                  // P-256
+    bool make(Pair& p); bool agree(Pair& p, const BYTE peer[65], BYTE out[32]); void drop(Pair& p);
+    struct Gcm { void* k = 0; uint64_t n = 0; void init(const BYTE key[32]); void close();
+        void seal(const BYTE* in, size_t len, Bytes& out); bool open(const BYTE* in, size_t len, Bytes& out); };
+}
+// ---- paired phones ----
+struct Phone { S id; W name; BYTE key[32]; W ip; };
+struct Store { BYTE me[16]; std::vector<Phone> phones; void load(); void save(); Phone* find(const S& id); };
+
+// ---- worker parts ----
+void sendJson(const S& s); void sendBlob(const S& id, const Bytes& b);
+namespace stats { void start(); void stop(); S read(bool fps); S hello(); extern int gpuTemp, cpuTemp; }
+namespace etw { ULONG start(); void flush(); void stop(); struct Snap { bool live = false; float fps = 0, ft = 0, low1 = 0; }; bool snapshot(const std::vector<DWORD>& pids, Snap& o); }
+namespace audio { void init(); void quit(); S list(); S peaks(); void vol(const S& id, int v); void mute(const S& id, int m); void device(const S& id); W nextOut(); bool micMuted(); S master_(); W exeFor(const S& id); }
+namespace media { void start(); void stop(); void cmd(const S& a, double v); void resend(); }
+namespace lights { S list(); bool set(const S& dev, const S& fx, DWORD rgb, int bright, bool save, S& err); }
+namespace act { bool run(const J& a, S& err); void mouse(int dx, int dy); void click(int b, int down); void scroll(int v, int h); void text(const W& w); bool keys(const S& combo, S& err); S apps(); bool icon(const S& id, Bytes& png); }
+bool pngFromIcon(HICON ic, Bytes& out); bool shrinkImage(const Bytes& in, int side, Bytes& jpg);
+int worker(const W& args); int screen(const W& args); int window(const W& args); int pairAsk(const W& args);
+// the encrypted connection to the phone (worker.cpp). mode 0 = control, 1 = pairing, 2 = screen
+#include <atomic>
+extern std::atomic<bool> linkDown; int linkTo(const W& ip, int port, const S& phone, BYTE mode, Store& st); void linkEnd(); void frame(const Bytes& b); bool recvFrame(Bytes& out);
