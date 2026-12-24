@@ -50,6 +50,6 @@ final class Tuya {
         try (DatagramSocket u = new DatagramSocket(null)) { u.setReuseAddress(true); u.setBroadcast(true); u.bind(new InetSocketAddress(port)); u.setSoTimeout(500); byte[] key = MessageDigest.getInstance("MD5").digest("yGAdlopoPVldABfn".getBytes()); long end = System.currentTimeMillis() + 9000;
             while (System.currentTimeMillis() < end) { DatagramPacket p = new DatagramPacket(new byte[2048], 2048); try { u.receive(p); } catch (SocketTimeoutException e) { continue; } String ip = p.getAddress().getHostAddress(); if (one != null && !one.equals(ip)) continue;
                 try { String r = new String(open(new DataInputStream(new ByteArrayInputStream(p.getData(), 0, p.getLength())), key, false, new int[1]), StandardCharsets.UTF_8); JSONObject o = new JSONObject(r.substring(r.indexOf('{'), r.lastIndexOf('}') + 1)); if (!o.has("gwId")) continue; Device d = new Device("tuya", ip, "Smart Life lamp"); d.id = o.optString("gwId"); d.ver = o.optString("version", "3.3"); f.got(d); } catch (Exception ignored) {} }
-        } catch (Exception e) { android.util.Log.i("Deckhand", "search " + port + ": " + e); }
+        } catch (Exception e) { android.util.Log.i("Valkyr", "search " + port + ": " + e); }
     }
 }

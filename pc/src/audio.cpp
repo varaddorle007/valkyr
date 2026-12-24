@@ -19,12 +19,14 @@ static ComPtr<IMMDeviceEnumerator> en; static std::vector<Ch> chs; static ComPtr
 static std::map<W, W> names;
 void audio::init() { CoCreateInstance(__uuidof(MMDeviceEnumerator), 0, CLSCTX_ALL, IID_PPV_ARGS(&en)); }
 void audio::quit() { Lock l; chs.clear(); master.Reset(); mic.Reset(); mMeter.Reset(); micMeter.Reset(); en.Reset(); }
+static SRWLOCK nk = SRWLOCK_INIT;
 static W niceName(const W& exe) {
-    auto it = names.find(exe); if (it != names.end()) return it->second; W n; DWORD h, k = GetFileVersionInfoSizeW(exe.c_str(), &h);
+    struct N { N() { AcquireSRWLockExclusive(&nk); } ~N() { ReleaseSRWLockExclusive(&nk); } } nl; auto it = names.find(exe); if (it != names.end()) return it->second; W n; DWORD h, k = GetFileVersionInfoSizeW(exe.c_str(), &h);
     if (k) { Bytes b(k); struct { WORD l, c; }*t; UINT u; if (GetFileVersionInfoW(exe.c_str(), 0, k, b.data()) && VerQueryValueW(b.data(), L"\\VarFileInfo\\Translation", (void**)&t, &u) && u >= 4) { wchar_t* v; if (VerQueryValueW(b.data(), wfmt(L"\\StringFileInfo\\%04x%04x\\FileDescription", t->l, t->c).c_str(), (void**)&v, &u) && u > 1) n = v; } }
     while (!n.empty() && n.back() == ' ') n.pop_back(); if (n.empty() || n.size() > 26) { n = exe.substr(exe.rfind(L'\\') + 1); size_t d = n.rfind(L'.'); if (d != W::npos) n.resize(d); if (!n.empty()) n[0] = towupper(n[0]); }
     return names[exe] = n;
 }
+W audio::nice(const W& exe) { return niceName(exe); }
 static void refresh() {                                     // lock held
     chs.clear(); master.Reset(); mic.Reset(); mMeter.Reset(); micMeter.Reset(); if (!en) return; ComPtr<IMMDevice> d;
     if (SUCCEEDED(en->GetDefaultAudioEndpoint(eCapture, eConsole, &d))) { d->Activate(__uuidof(IAudioEndpointVolume), CLSCTX_ALL, 0, (void**)mic.GetAddressOf()); d->Activate(__uuidof(IAudioMeterInformation), CLSCTX_ALL, 0, (void**)micMeter.GetAddressOf()); }
@@ -49,6 +51,12 @@ S audio::list() {
         o += (i ? ",{\"id\":" : "{\"id\":") + jstr(W(id)) + ",\"n\":" + jstr(nm) + fmt(",\"d\":%d}", outId == id); CoTaskMemFree(id); }
     return o + "]}";
 }
+int audio::level() {                                        // only the loudness of what plays now, for the wave on the phone
+    static ComPtr<IAudioMeterInformation> m; static ULONGLONG at; ULONGLONG t = GetTickCount64();
+#ifdef DH_TEST
+    if (getenv("DH_DEMO")) { double x = t % 100000 / 1000.0, b = fmod(x, .52), c = fmod(x + .26, 1.04); return (int)(100 * (.22 + .5 * exp(-b * 7) + .28 * exp(-c * 5) + .06 * sin(x * 9))); }      // a made-up beat for pictures
+#endif
+    if (!en) return 0; if (!m || t - at > 4000) { at = t; m.Reset(); ComPtr<IMMDevice> d; if (SUCCEEDED(en->GetDefaultAudioEndpoint(eRender, eConsole, &d))) d->Activate(__uuidof(IAudioMeterInformation), CLSCTX_ALL, 0, (void**)m.GetAddressOf()); } float p = 0; if (m) m->GetPeakValue(&p); return (int)(p * 100); }
 S audio::peaks() { Lock l; S o = "{\"t\":\"pk\",\"p\":["; float p = 0; if (mMeter) mMeter->GetPeakValue(&p); o += fmt("%d", (int)(p * 100)); p = 0; if (micMeter) { micMeter->GetPeakValue(&p); o += fmt(",%d", (int)(p * 100)); } for (auto& c : chs) { float b = 0; for (auto& m : c.m) if (SUCCEEDED(m->GetPeakValue(&p)) && p > b) b = p; o += fmt(",%d", (int)(b * 100)); } return o + "]}"; }
 void audio::vol(const S& id, int v) { Lock l; if (!master && chs.empty()) refresh(); float f = std::min(100, std::max(0, v)) / 100.f; if (id == "master") { if (master) master->SetMasterVolumeLevelScalar(f, 0); } else if (id == "mic") { if (mic) mic->SetMasterVolumeLevelScalar(f, 0); } else for (auto& c : chs) if (c.id == id) for (auto& x : c.v) x->SetMasterVolume(f, 0); }
 void audio::mute(const S& id, int m) {                     // 0 off, 1 on, 2 switch

@@ -1,5 +1,5 @@
 // Test helper: catches ONLY keys and mouse events made by programs (never the person's own), writes them down and stops them,
-// so that Deckhand's keys can be checked without anything happening on the PC. Usage: keywatch.exe seconds outfile
+// so that Valkyr's keys can be checked without anything happening on the PC. Usage: keywatch.exe seconds outfile
 #include <windows.h>
 #include <stdio.h>
 static FILE* f; static DWORD t0;

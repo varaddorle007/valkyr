@@ -127,7 +127,7 @@ static DWORD WINAPI reader(void*) {
         else if (t == "tc") touch(m); else if (t == "key") key = true; else if (t == "ping") sendJson("{\"t\":\"pong\"}"); else if (t == "mon") wantMon = m["i"].i(); else if (t == "bye") break; } linkDown = true; SetEvent(evAck); SetEvent(evTouch);
     AcquireSRWLockExclusive(&tL); bool any = false; for (auto& c : ct) if (c.st) { c.st = 3; any = true; } if (any) push(); ReleaseSRWLockExclusive(&tL); return 0;
 }
-static void tray(int on) { HWND w = FindWindowW(L"DeckhandTray" TAG, 0); if (w) PostMessageW(w, WM_APP + 2, on, 0); }
+static void tray(int on) { HWND w = FindWindowW(L"ValkyrTray" TAG, 0); if (w) PostMessageW(w, WM_APP + 2, on, 0); }
 // args: ip port phoneId width height fps screen
 int screen(const W& args) {
     wchar_t ip[64] = L"", id[40] = L""; int port = 0, mon = 0; if (swscanf_s(args.c_str(), L"%63s %d %39s %d %d %d %d", ip, 64, &port, id, 40, &maxW, &maxH, &fps, &mon) != 7) return 2; maxW = maxW < 640 ? 640 : maxW > 3840 ? 3840 : maxW; maxH = maxH < 360 ? 360 : maxH > 2160 ? 2160 : maxH; fps = fps < 10 ? 10 : fps > 60 ? 60 : fps; int fps0 = fps;

@@ -44,10 +44,13 @@ static int idleGpu; static ULONGLONG retryAt;
 // ---- any other graphics card, through Windows' own driver interface (what the Task Manager uses) ----
 static struct { D3DKMT_HANDLE h; LUID id; UINT nodes, segs; ULONGLONG vram, when; std::vector<ULONGLONG> run; } kg; static S kmtName;
 template<class T> static bool kmt(D3DKMT_HANDLE h, KMTQUERYADAPTERINFOTYPE t, T& d) { D3DKMT_QUERYADAPTERINFO q = {}; q.hAdapter = h; q.Type = t; q.pPrivateDriverData = &d; q.PrivateDriverDataSize = sizeof d; return D3DKMTQueryAdapterInfo(&q) >= 0; }
-static void kmtOpen() {
+static void pickGpu(D3DKMT_HANDLE& h, LUID& id, ULONGLONG& vram) {          // the graphics card with the most memory of its own
     D3DKMT_ENUMADAPTERS2 e = {}; if (D3DKMTEnumAdapters2(&e) < 0 || !e.NumAdapters) return; std::vector<D3DKMT_ADAPTERINFO> v(e.NumAdapters); e.pAdapters = v.data(); if (D3DKMTEnumAdapters2(&e) < 0) return; ULONGLONG best = 0;
-    for (ULONG i = 0; i < e.NumAdapters; i++) { D3DKMT_ADAPTERTYPE t = {}; D3DKMT_SEGMENTSIZEINFO s = {}; bool ok = kmt(v[i].hAdapter, KMTQAITYPE_ADAPTERTYPE, t) && t.RenderSupported && !t.SoftwareDevice && kmt(v[i].hAdapter, KMTQAITYPE_GETSEGMENTSIZE, s); if (ok && (!kg.h || s.DedicatedVideoMemorySize > best)) { if (kg.h) { D3DKMT_CLOSEADAPTER c = { kg.h }; D3DKMTCloseAdapter(&c); } best = s.DedicatedVideoMemorySize; kg.h = v[i].hAdapter; kg.id = v[i].AdapterLuid; kg.vram = best; } else { D3DKMT_CLOSEADAPTER c = { v[i].hAdapter }; D3DKMTCloseAdapter(&c); } }
-    if (!kg.h) return; D3DKMT_QUERYSTATISTICS q = {}; q.Type = D3DKMT_QUERYSTATISTICS_ADAPTER; q.AdapterLuid = kg.id; if (D3DKMTQueryStatistics(&q) >= 0) { kg.nodes = q.QueryResult.AdapterInformation.NodeCount; kg.segs = q.QueryResult.AdapterInformation.NbSegments; } if (kg.nodes > 64) kg.nodes = 64; if (kg.segs > 32) kg.segs = 32; kg.run.assign(kg.nodes, 0); D3DKMT_ADAPTERREGISTRYINFO r = {}; if (kmt(kg.h, KMTQAITYPE_ADAPTERREGISTRYINFO, r)) kmtName = utf8(r.AdapterString);
+    for (ULONG i = 0; i < e.NumAdapters; i++) { D3DKMT_ADAPTERTYPE t = {}; D3DKMT_SEGMENTSIZEINFO s = {}; bool ok = kmt(v[i].hAdapter, KMTQAITYPE_ADAPTERTYPE, t) && t.RenderSupported && !t.SoftwareDevice && kmt(v[i].hAdapter, KMTQAITYPE_GETSEGMENTSIZE, s); if (ok && (!h || s.DedicatedVideoMemorySize > best)) { if (h) { D3DKMT_CLOSEADAPTER c = { h }; D3DKMTCloseAdapter(&c); } best = s.DedicatedVideoMemorySize; h = v[i].hAdapter; id = v[i].AdapterLuid; vram = best; } else { D3DKMT_CLOSEADAPTER c = { v[i].hAdapter }; D3DKMTCloseAdapter(&c); } }
+}
+bool stats::mainGpu(LUID& id) { if (kg.h) { id = kg.id; return true; } D3DKMT_HANDLE h = 0; ULONGLONG m = 0; pickGpu(h, id, m); if (!h) return false; D3DKMT_CLOSEADAPTER c = { h }; D3DKMTCloseAdapter(&c); return true; }
+static void kmtOpen() {
+    pickGpu(kg.h, kg.id, kg.vram); if (!kg.h) return; D3DKMT_QUERYSTATISTICS q = {}; q.Type = D3DKMT_QUERYSTATISTICS_ADAPTER; q.AdapterLuid = kg.id; if (D3DKMTQueryStatistics(&q) >= 0) { kg.nodes = q.QueryResult.AdapterInformation.NodeCount; kg.segs = q.QueryResult.AdapterInformation.NbSegments; } if (kg.nodes > 64) kg.nodes = 64; if (kg.segs > 32) kg.segs = 32; kg.run.assign(kg.nodes, 0); D3DKMT_ADAPTERREGISTRYINFO r = {}; if (kmt(kg.h, KMTQAITYPE_ADAPTERREGISTRYINFO, r)) kmtName = utf8(r.AdapterString);
 }
 static void kmtRead(S& o); static void num(S& s, const char* k, double v, const char* f = "%.0f");
 // ---- AMD chip temperature and power, through the installed AMD driver ----
@@ -95,7 +98,11 @@ S stats::read(bool fps) {
     S o = "{\"t\":\"s\",\"c\":{"; FILETIME a, b, c; GetSystemTimes(&a, &b, &c); ULONGLONG id = u64(a) - pIdle, all = u64(b) - pKern + u64(c) - pUser; pIdle = u64(a); pKern = u64(b); pUser = u64(c);
     if (all) num(o, "u", 100.0 * (1 - (double)id / all)); double rd = -1, wr = -1;
     if (q) { PdhCollectQueryData(q); PDH_FMT_COUNTERVALUE v; if (!PdhGetFormattedCounterValue(cPerf, PDH_FMT_DOUBLE | PDH_FMT_NOCAP100, 0, &v)) num(o, "f", baseMHz * v.doubleValue / 100); if (!PdhGetFormattedCounterValue(cRd, PDH_FMT_DOUBLE, 0, &v)) rd = v.doubleValue; if (!PdhGetFormattedCounterValue(cWr, PDH_FMT_DOUBLE, 0, &v)) wr = v.doubleValue; }
-    cpuTemp = -1; if (adlIdx >= 0) { static AdlLog L; ZeroMemory(&L, sizeof L); if (!adlQuery(adlCtx, adlIdx, &L)) { int t = L.s[ADL_TEMP_CPU].val, p = L.s[ADL_ASIC_POWER].val; if (L.s[ADL_TEMP_CPU].sup && t > 0 && t < 125) { cpuTemp = t; num(o, "t", t); } if (L.s[ADL_ASIC_POWER].sup && p > 0 && p < 400) num(o, "p", p); } }
+    cpuTemp = -1; if (adlIdx >= 0) { static AdlLog L; ZeroMemory(&L, sizeof L); if (!adlQuery(adlCtx, adlIdx, &L)) { int t = L.s[ADL_TEMP_CPU].val, p = L.s[ADL_ASIC_POWER].val;
+#ifdef DH_TEST
+        if (getenv("DH_HOT")) t = atoi(getenv("DH_HOT"));      // for checking the warning without heating anything
+#endif
+         if (L.s[ADL_TEMP_CPU].sup && t > 0 && t < 125) { cpuTemp = t; num(o, "t", t); } if (L.s[ADL_ASIC_POWER].sup && p > 0 && p < 400) num(o, "p", p); } }
     o += "},\"g\":{"; SYSTEM_POWER_STATUS ps = {}; GetSystemPowerStatus(&ps); bool battery = ps.ACLineStatus == 0; ULONGLONG now = GetTickCount64(); gpuTemp = -1;
     if (battery && idleGpu > 20) { nvClose(); idleGpu = 0; retryAt = now + 25000; }
     if (!dev && (gpuNodeOk && !kmtTest()) && now >= retryAt) { if (battery && gpuOff()) retryAt = now + 3000; else { nvOpen(); if (!dev) retryAt = now + 10000; } }
@@ -113,5 +120,5 @@ S stats::read(bool fps) {
 #endif
         if (pid) { std::vector<DWORD> pids{ pid }; wchar_t cls[64] = L""; GetClassNameW(w, cls, 64); if (!wcscmp(cls, L"ApplicationFrameWindow")) EnumChildWindows(w, kid, (LPARAM)&pids);
         etw::flush(); etw::Snap sn; if (etw::snapshot(pids, sn) && sn.fps >= 1) { num(o, "fps", sn.fps); num(o, "ft", sn.ft, "%.1f"); if (sn.low1 > 0) num(o, "low", sn.low1); } } }
-    return o + "}";
+    return o + top::net() + "}";
 }

@@ -1,6 +1,7 @@
-# Deckhand
+<p align="center"><img src="logo/valkyr.png" width="150" alt="The Valkyr logo"></p>
+<h1 align="center">VALKYR</h1>
 
-**Your old phone or tablet becomes a control deck for your PC.** Keys for your apps, live PC stats, music and volume, all your lights in one colour, a touchpad, a big clock, and your whole PC screen on the phone. Over your own Wi-Fi, free, no account, no adverts.
+**Your old phone or tablet becomes a control deck for your PC.** Keys for your apps, shortcuts for 80 programs, live PC stats, music and volume, your AI agents, all your lights in one colour, a big clock, a touchpad, and your whole PC screen on the phone. Over your own Wi-Fi, free, no account, no adverts.
 
 ![The keys](pictures/deck.png)
 
@@ -14,9 +15,9 @@ You need a Windows PC and an Android phone or tablet. It takes about 3 minutes, 
 
 The PC and the phone must use the **same Wi-Fi**.
 
-### 2. Start Deckhand on the PC
+### 2. Start Valkyr on the PC
 
-**[Click here to download Deckhand.exe](https://github.com/varaddorle007/deckhand/releases/latest/download/Deckhand.exe)**, then double-click it.
+**[Click here to download Valkyr.exe](https://github.com/varaddorle007/valkyr/releases/latest/download/Valkyr.exe)**, then double-click it.
 
 > If a blue window says **"Windows protected your PC"**: click **More info**, then **Run anyway**. Windows says this about every new program from a small maker, because the program has no paid certificate. The whole code is on this page if you want to check it.
 
@@ -30,9 +31,9 @@ Point the phone's **camera** at the square on the PC screen and tap the link. Th
 
 > The phone may ask to allow apps from this source: allow it. If Play Protect asks, choose to install anyway. It asks because the app does not come from the Play Store.
 >
-> No camera? Open this on the phone: **[Deckhand.apk](https://github.com/varaddorle007/deckhand/releases/latest/download/Deckhand.apk)**
+> No camera? Open this on the phone: **[Valkyr.apk](https://github.com/varaddorle007/valkyr/releases/latest/download/Valkyr.apk)**
 
-### 4. Open Deckhand on the phone
+### 4. Open Valkyr on the phone
 
 Wait a moment. The phone and the PC find each other, and **both show the same number**.
 
@@ -59,17 +60,77 @@ Wait a moment. The phone and the PC find each other, and **both show the same nu
 
 A key can open an app, a website, a file or a folder, press a shortcut, type a text, control music and sound, take a screenshot, lock the PC, change the lights, switch one lamp, show a live number such as the FPS, count down a timer, or do several things one after another.
 
+### Shortcuts of your programs
+
+![The page of Blender](pictures/app-page.png)
+
+Valkyr knows **1,900 shortcuts of 80 programs**. Put a program on the deck, and it gets a page of its own:
+
+- **Tap** its key: the program opens, and so does its page. **Switch to it on the PC**, and the page opens by itself.
+- A program that has no key on the deck does not take the page over. Its button appears at the top right of DECK instead.
+- **Change the page:** tap the pencil. Hide what you do not need, add your own shortcuts, put any of them on the deck.
+
+**Your own shortcuts are found by themselves** in Fusion, VS Code (and Cursor, Windsurf, Kiro, Antigravity, Trae), Windows Terminal, KiCad and OBS Studio. For the other programs Valkyr has the standard Windows shortcuts. If you changed one there, change it here too.
+
+<details><summary><b>All programs</b></summary>
+
+- **3D and engineering:** Fusion, Blender, KiCad, Maya, 3ds Max, Cinema 4D, ZBrush, SketchUp, SOLIDWORKS, AutoCAD, Revit, FreeCAD, Slicer, Cura
+- **Pictures and film:** Photoshop, Illustrator, Lightroom, InDesign, Premiere Pro, After Effects, DaVinci Resolve, CapCut, GIMP, Inkscape, Krita, Clip Studio Paint, Figma, Canva, Paint
+- **Code and games:** VS Code, Cursor, Antigravity, Windsurf, Kiro, Trae, Visual Studio, JetBrains, Android Studio, Sublime Text, Notepad++, Arduino IDE, MATLAB, GitHub Desktop, Windows Terminal, Unity, Unreal Engine, Godot, Roblox Studio
+- **Sound and streaming:** Voicemod, OBS Studio, Spotify, Audacity, FL Studio, Ableton Live, REAPER, VLC, MPC-HC, Steam, NVIDIA App
+- **Talking:** Discord, Teams, Zoom, Slack, WhatsApp, Telegram
+- **Browsers:** Chrome, Brave, Edge, Opera, Vivaldi, Firefox
+- **Office:** Word, Excel, PowerPoint, Outlook, Notion, Obsidian, Notepad, Acrobat, File Explorer, Calculator
+
+Blender and Fusion use the area under the mouse pointer, so leave the pointer over the picture.
+
+</details>
+
+**Voicemod:** its page shows your real voices and sounds with their pictures. Voicemod allows that only with a free key: tap **Get the voices** and follow the three steps. Without the key the page holds the shortcuts you set in Voicemod itself. This part was tested with a stand-in that speaks Voicemod's language, not yet with a real key.
+
 ### STATS: how the PC is doing
 
 ![Stats](pictures/stats.png)
 
-Temperature, load, clock speed, power, memory, FPS, 1% low, network and disk. Tap a graph to make it big.
+Temperature, load, clock speed, power, memory in per cent, FPS, 1% low, network and disk. **Tap anything** to see its graph.
+
+![What uses the memory](pictures/top-programs.png)
+
+Then tap **Top programs** to see who uses the memory, the load, the FPS, the disk or the network. Tap a program to show it on the PC or to close it.
+
+![Network](pictures/network.png)
+
+The network page shows latency to the internet and to your router, jitter, lost packets, Wi-Fi strength, link speed and the way from the phone to the PC.
 
 ### MIXER: music and sound
 
 ![Mixer](pictures/mixer.png)
 
-Volume for every program, microphone, and switching between speakers and headphones.
+Volume for every program, microphone, and switching between speakers and headphones. The wave on the music line follows the real sound. Tap the cover for the big player:
+
+![The big player](pictures/player.png)
+
+### AGENTS: your AI agents
+
+![Agents](pictures/agents.png)
+
+What every agent on the PC is working on: its steps, its sub-agents, the model, the tokens and how full its memory is.
+
+![An agent asks something](pictures/agent-question.png)
+
+When **Claude, Codex or Antigravity** asks something, the question comes to the phone, and you answer with a tap. You can also write the next prompt. This is off at first: tap **Switch on** on the page, once. Valkyr then adds itself to the settings of these three on your PC and keeps a copy of the old settings.
+
+| | What you see | Answering questions | Writing prompts |
+|---|---|---|---|
+| **Claude** (app and terminal) | everything | yes | yes, it gets the prompt when it is next at work or has just finished |
+| **Codex** | everything | yes. Allow Valkyr's three hooks once in Codex: Settings > Hooks | for 10 minutes after a finished job, while the AGENTS page is open and nobody uses the PC. Otherwise the prompt waits |
+| **Antigravity** | everything | yes, except "may I run this command?", which stays on the PC | like Codex |
+| **Agents in a terminal** | work and tokens | through their terminal, while the AGENTS page is open | through their terminal |
+| **Agents inside an editor** | work and mostly tokens | tap **On the PC** and use the PC screen | the same |
+
+**Agents it knows (37):** Claude, Codex, Antigravity, Cursor, Gemini, Copilot, OpenCode, Windsurf, Cline, Roo Code, Kilo Code, Qwen Code, Kimi, Grok, Droid, Amp, Goose, Zed, Kiro, Junie, Augment, Aider, Devin, Trae, OpenHands, OpenClaw, Hermes, Crush, Mistral Vibe, Qoder, CodeBuddy, Command Code, ZCode, MiMo Code, Pi, Oh My Pi, Gajae Code.
+
+**The limits:** Cursor, Zed, Windsurf and Kiro do not store how many tokens they used, so none are shown. Of Windsurf you only see that it is working. Trae's editor keeps its chats on its own servers, so only its terminal version can be shown. Agents inside WSL are not seen. Claude, Codex and Antigravity were tested with the real programs, most of the others with files in their format.
 
 ### LIGHTS: everything in one colour
 
@@ -77,17 +138,17 @@ Volume for every program, microphone, and switching between speakers and headpho
 
 Pick a colour once and mouse, keyboard, lamps and strips all follow. Tap **Add more devices** to add yours. See [which lights work](#which-lights-work).
 
-### PAD: touchpad and keyboard
-
-![Touchpad](pictures/pad.png)
-
-Move the mouse and type on the PC from the sofa.
-
 ### CLOCK: a big clock
 
 ![Clock](pictures/clock.png)
 
 Ten different clocks in the colour you like. Tap **FULL SCREEN** for the biggest one. With **ALWAYS-ON CLOCK AFTER** the phone turns into a clock by itself when nobody touches it. Tap it and your keys are back.
+
+### Touchpad and keyboard
+
+![Touchpad](pictures/pad.png)
+
+Tap the **small mouse beside the name of your PC**. Move the mouse and type on the PC from the sofa.
 
 ### Your PC screen on the phone
 
@@ -101,9 +162,13 @@ Tap the **small screen icon to the left of the gear**, then **Yes, show it**. Yo
 | **Options** | Other screen, smoother picture |
 | **Close** | Stop |
 
-The PC tells you when the phone shows its screen, and you can switch this off in Deckhand's window on the PC.
+The PC tells you when the phone shows its screen, and you can switch this off in Valkyr's window on the PC.
 
-**Do you want a real second screen, with other things on it than on your monitor?** Windows only makes an extra screen when a monitor or a *virtual display driver* is there. Deckhand does not install such a driver. If you add one yourself, choose that screen under **Options**, and the phone shows it.
+**Do you want a real second screen, with other things on it than on your monitor?** Windows only makes an extra screen when a monitor or a *virtual display driver* is there. Valkyr does not install such a driver. If you add one yourself, choose that screen under **Options**, and the phone shows it.
+
+### Settings
+
+Tap the gear. The colour and the metal of the panel, names under the keys, dimming, a warning when the PC gets hot, how the touchpad feels, a lock with your fingerprint, saving your keys to a file, and **Disconnect** when the phone should leave the PC alone for a while.
 
 ### Phones and tablets
 
@@ -133,10 +198,10 @@ Lamps are found by themselves: **LIGHTS > Add more devices**. They must be set u
 | Anything else that has a web address | Choose **Something else: own web address** |
 | Razer mouse | Nothing, it works by itself |
 | HP Victus or OMEN laptop keyboard | In the PC window switch on **Colour the laptop keyboard**. Windows asks once |
-| Other keyboards, mice, fans, memory | Install the free program [OpenRGB](https://openrgb.org), start its **SDK Server**. Deckhand finds it by itself |
+| Other keyboards, mice, fans, memory | Install the free program [OpenRGB](https://openrgb.org), start its **SDK Server**. Valkyr finds it by itself |
 | USB keyboard 258A:002A | Tap it on the LIGHTS page and agree. It knows 8 colours |
 
-**What was really tried:** the Razer mouse was tested with a real one. The lamps, plugs, Home Assistant and OpenRGB were tested with small stand-in programs that speak the same language as the real devices, not with the real devices. The two keyboards are not confirmed yet. If yours does not work, please open an [issue](https://github.com/varaddorle007/deckhand/issues) and say which one it is.
+**What was really tried:** the Razer mouse was tested with a real one. The lamps, plugs, Home Assistant and OpenRGB were tested with small stand-in programs that speak the same language as the real devices, not with the real devices. The two keyboards are not confirmed yet. If yours does not work, please open an [issue](https://github.com/varaddorle007/valkyr/issues) and say which one it is.
 
 ### Smart Life and Tuya lamps
 
@@ -161,17 +226,25 @@ Measured on a laptop with a Ryzen 7 7840HS (all 16 threads = 100 %):
 
 | | Processor | Memory (RAM) |
 |---|---|---|
-| Phone not connected | 0.00 % | about 1 MB |
-| Phone connected (clock, stats, mixer) | 0.02 % | 7 to 22 MB |
+| Phone not connected | 0.00 % | 1 to 3 MB |
+| DECK, without music | 0.00 % | 3 MB in use, 32 MB reserved |
+| DECK with the music wave | 0.03 % | 31 MB reserved, up to 50 MB in use right after connecting |
+| STATS and its lists | 0.03 to 0.08 % | 7 to 13 MB in use, 35 MB reserved |
+| MIXER, CLOCK | 0.00 to 0.05 % | 12 to 15 MB in use, 36 MB reserved |
+| AGENTS, with 30 agents | 0.2 % | 15 MB in use, 36 MB reserved |
 | Phone shows the whole PC screen, video playing | 0.4 % | about 70 MB, and 5 to 6 % of the graphics card |
 
-The window of the PC program needs some memory of its own while it is open. Close it, Deckhand keeps running.
+The window of the PC program needs some memory of its own while it is open. Close it, Valkyr keeps running.
 
 ## Is it safe?
 
-- Phone and PC talk **directly** to each other in your own Wi-Fi, encrypted. Nothing goes to the internet and nothing is collected.
-- A new phone gets in only after somebody at the PC says **Yes, the same number**.
-- Deckhand opens no door in the Windows firewall and needs no administrator rights. Only the laptop keyboard colours ask for them, once.
+- Phone and PC talk **directly** to each other in your own Wi-Fi. There is no server and no account, and nothing is collected.
+- Everything between them is encrypted (AES-256). Every connection makes its own new key, so an old recording cannot be opened later.
+- A new phone gets in only after somebody at the PC says **Yes, the same number**. The phone answers only to the PC it was paired with, and only inside the home network.
+- The keys lie in the phone's protected key store and in Windows' own. Songs, agents' texts and the picture of the PC are only shown, never saved.
+- **The only thing Valkyr sends to the internet by itself** is one tiny echo every 2 seconds, which measures the latency. It goes to 1.1.1.1 (or 8.8.8.8), holds no data of yours, and only while STATS is open. You can switch it off: gear > Stats.
+- Valkyr opens no door in the Windows firewall and needs no administrator rights. Only the laptop keyboard colours ask for them, once.
+- **On the phone** (gear > Privacy) you can lock the app with your fingerprint, forbid pictures of its screen, and delete everything.
 - Whoever holds your paired phone can use your PC. If you lose it: PC window > **Forget all phones**.
 
 ---
@@ -180,17 +253,35 @@ The window of the PC program needs some memory of its own while it is open. Clos
 
 | What you see | What to do |
 |---|---|
-| The phone stays on **Ready to pair** | Is Deckhand open on the PC? Click **Pair a phone** there. Are both on the same Wi-Fi? Guest Wi-Fi often stops devices from seeing each other. |
+| The phone stays on **Ready to pair** | Is Valkyr open on the PC? Click **Pair a phone** there. Are both on the same Wi-Fi? Guest Wi-Fi often stops devices from seeing each other. |
 | The phone does not find the PC any more | Close the app and open it again. If you use a VPN on the phone, switch it off. |
-| I cannot find the PC window | Click the Deckhand icon near the clock. It may be behind the small arrow **^**. Or double-click Deckhand.exe again. |
-| No FPS | The number only appears while a game or program in front is drawing new pictures. |
+| I cannot find the PC window | Click the Valkyr icon near the clock. It may be behind the small arrow **^**. Or double-click Valkyr.exe again. |
+| **The PC needs the new version**, or the phone stays on "Looking for" after an update | Phone and PC must both have version 1.2 or newer. Download both again. |
+| No FPS, and the lists under **FPS** and **Network** stay empty | FPS appears only while a game or program in front is drawing new pictures. If it never appears, Windows does not allow it yet: [see below](#fps-and-network-lists-stay-empty). |
+| An agent does not show up | It appears after its first message. Agents inside WSL are not seen. |
 | No processor temperature | Windows gives this number to normal programs only on PCs with an AMD processor and AMD's graphics driver. On Intel it stays empty. |
 | Touches do nothing in one program | It runs as administrator. Windows does not let normal programs press keys there. |
-| A film is black on the phone | Netflix and others protect their picture. Deckhand cannot show it. |
+| A film is black on the phone | Netflix and others protect their picture. Valkyr cannot show it. |
 | The PC screen on the phone is slow or jumps | Go closer to the router or use its 5 GHz Wi-Fi. In **Options** switch **Extra smooth** off. |
 | A lamp is not found | Look in the [list](#which-lights-work) for what it needs first. It must be on the same Wi-Fi as the phone. |
 
-**Remove Deckhand:** in the PC window switch off **Start with Windows** and **Colour the laptop keyboard**. Right-click the icon near the clock, choose **Exit**, and delete Deckhand.exe. Its settings are in `%LOCALAPPDATA%\Deckhand`. On the phone, uninstall the app like any other.
+### FPS and network lists stay empty
+
+Windows lets only some users see these numbers. To become one of them, do this once:
+
+1. Right-click the **Start** button and choose **Terminal (Admin)** (or **PowerShell (Admin)**). Say yes.
+2. Paste this line and press Enter:
+
+   ```powershell
+   Add-LocalGroupMember -SID S-1-5-32-559 -Member "$env:USERDOMAIN\$env:USERNAME"
+   ```
+3. Restart the PC.
+
+This adds you to the Windows group *Performance Log Users*. Everything else in Valkyr works without it.
+
+### Remove Valkyr
+
+In the PC window switch off everything you switched on under **Settings**. Right-click the icon near the clock, choose **Exit**, and delete Valkyr.exe. Its settings are in `%LOCALAPPDATA%\Valkyr`. On the phone, uninstall the app like any other.
 
 **Needs:** 64-bit Windows 10 or 11 (tested on 11), and Android 8 or newer (tested on a Vivo V20 with Android 13 and on virtual phones and tablets with Android 16).
 
@@ -208,6 +299,8 @@ How it works: the phone listens (TCP 47815, UDP 47816) and the PC connects to it
 
 ### Thanks
 
-Light languages were learned from [OpenRazer](https://github.com/openrazer/openrazer), [TinyTuya](https://github.com/jasonacox/tinytuya), [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB), [OmenMon](https://github.com/OmenMon/OmenMon), an [HP keyboard patch for Linux](https://lkml.indiana.edu/2605.2/02372.html) and [redragon-control-center](https://github.com/ehyenmanft/redragon-control-center). Letters: Roboto Flex (SIL Open Font License). Symbols: Google Material Icons (Apache License 2.0). Both licences are in [`licenses/`](licenses).
+Light languages were learned from [OpenRazer](https://github.com/openrazer/openrazer), [TinyTuya](https://github.com/jasonacox/tinytuya), [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB), [OmenMon](https://github.com/OmenMon/OmenMon), an [HP keyboard patch for Linux](https://lkml.indiana.edu/2605.2/02372.html) and [redragon-control-center](https://github.com/ehyenmanft/redragon-control-center). The idea for AGENTS comes from Canopy by Nguyễn Thành Đạt. Letters: Roboto Flex (SIL Open Font License). Symbols: Google Material Icons (Apache License 2.0). Pictures of the agents: [LobeHub Icons](https://github.com/lobehub/lobe-icons), [tokscale](https://github.com/junhoyeo/tokscale) and Canopy (MIT License). The licences are in [`licenses/`](licenses).
 
-Deckhand is not made or approved by Elgato, Razer, HP, Philips or any other maker named here.
+The logos and names of programs, agents and devices belong to their makers. Valkyr is not made or approved by any of them.
+
+**Created by [Varad Dorle](https://github.com/varaddorle007).** Written with Claude.

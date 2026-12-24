@@ -1,3 +1,3 @@
 # source this: t X Y = touch, shot N = screenshot, log = app log
-A="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"; a() { "$A" -s emulator-5580 "$@"; }; t() { a shell input tap $1 $2; sleep ${3:-0.7}; }; sw() { a shell input swipe $1 $2 $3 $4 ${5:-250}; sleep 0.8; }; shot() { a exec-out screencap -p > "$(dirname "${BASH_SOURCE[0]}")/../build/$1.png"; }; log() { a logcat -d -s AndroidRuntime:E Deckhand:I | tail -${1:-15}; }
+A="$LOCALAPPDATA/Android/Sdk/platform-tools/adb.exe"; a() { "$A" -s emulator-5580 "$@"; }; t() { a shell input tap $1 $2; sleep ${3:-0.7}; }; sw() { a shell input swipe $1 $2 $3 $4 ${5:-250}; sleep 0.8; }; shot() { a exec-out screencap -p > "$(dirname "${BASH_SOURCE[0]}")/../build/$1.png"; }; log() { a logcat -d -s AndroidRuntime:E Valkyr:I | tail -${1:-15}; }
 be() { curl -s "http://127.0.0.1/be?b=$1" >/dev/null; }; sheet() { local o=$1; shift; local B; B="$(cygpath -w "$(dirname "${BASH_SOURCE[0]}")/../build")"; echo "pictures are in $B"; }

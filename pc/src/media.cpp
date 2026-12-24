@@ -19,15 +19,18 @@ static bool encode(IWICImagingFactory* f, IWICBitmapSource* src, REFGUID kind, R
     if (FAILED(f->CreateEncoder(kind, 0, &e)) || FAILED(e->Initialize(st.Get(), WICBitmapEncoderNoCache)) || FAILED(e->CreateNewFrame(&fr, &pb)) || FAILED(fr->Initialize(pb.Get())) || FAILED(fr->SetSize(w, h)) || FAILED(fr->SetPixelFormat(&p)) || FAILED(WICConvertBitmapSource(p, src, &cv)) || FAILED(fr->WriteSource(cv.Get(), 0)) || FAILED(fr->Commit()) || FAILED(e->Commit())) return false;
     HGLOBAL g; GetHGlobalFromStream(st.Get(), &g); STATSTG s; st->Stat(&s, STATFLAG_NONAME); BYTE* d = (BYTE*)GlobalLock(g); out.assign(d, d + s.cbSize.QuadPart); GlobalUnlock(g); return true;
 }
-bool shrinkImage(const Bytes& in, int side, Bytes& jpg) {
+bool shrinkImage(const Bytes& in, int side, Bytes& jpg, bool png) {
     auto f = wic(); if (!f) return false; ComPtr<IWICStream> s; ComPtr<IWICBitmapDecoder> d; ComPtr<IWICBitmapFrameDecode> fr; ComPtr<IWICBitmapScaler> sc; UINT w, h;
     if (FAILED(f->CreateStream(&s)) || FAILED(s->InitializeFromMemory((BYTE*)in.data(), (DWORD)in.size())) || FAILED(f->CreateDecoderFromStream(s.Get(), 0, WICDecodeMetadataCacheOnDemand, &d)) || FAILED(d->GetFrame(0, &fr))) return false; fr->GetSize(&w, &h); if (!w || !h) return false;
-    double k = fmin(1.0, (double)side / (w > h ? w : h)); if (FAILED(f->CreateBitmapScaler(&sc)) || FAILED(sc->Initialize(fr.Get(), (UINT)fmax(1, w * k), (UINT)fmax(1, h * k), WICBitmapInterpolationModeFant))) return false; return encode(f.Get(), sc.Get(), GUID_ContainerFormatJpeg, GUID_WICPixelFormat24bppBGR, jpg);
+    double k = fmin(1.0, (double)side / (w > h ? w : h)); if (FAILED(f->CreateBitmapScaler(&sc)) || FAILED(sc->Initialize(fr.Get(), (UINT)fmax(1, w * k), (UINT)fmax(1, h * k), WICBitmapInterpolationModeFant))) return false; return png ? encode(f.Get(), sc.Get(), GUID_ContainerFormatPng, GUID_WICPixelFormat32bppBGRA, jpg) : encode(f.Get(), sc.Get(), GUID_ContainerFormatJpeg, GUID_WICPixelFormat24bppBGR, jpg);
 }
 bool pngFromBitmap(HBITMAP b, Bytes& out) { auto f = wic(); ComPtr<IWICBitmap> w; return f && SUCCEEDED(f->CreateBitmapFromHBITMAP(b, 0, WICBitmapUsePremultipliedAlpha, &w)) && encode(f.Get(), w.Get(), GUID_ContainerFormatPng, GUID_WICPixelFormat32bppBGRA, out); }
 
 static void push() {
     Lock l; try {
+#ifdef DH_TEST
+        if (getenv("DH_DEMO")) { if (lastKey != "demo") { lastKey = "demo"; sendJson("{\"t\":\"med\",\"on\":1,\"ti\":\"Your song or video\",\"ar\":\"Artist\",\"al\":\"\",\"app\":\"\",\"play\":1,\"pos\":104,\"dur\":214,\"seek\":1}"); Bytes in, j; if (readFile(dataFile(L"art.jpg"), in) && shrinkImage(in, 360, j)) sendBlob("art", j); } return; }
+#endif
         if (!ses) { if (lastKey != "none") { lastKey = "none"; lastArt.clear(); sendJson("{\"t\":\"med\",\"on\":0}"); } return; }
         auto p = ses.TryGetMediaPropertiesAsync().get(); auto pi = ses.GetPlaybackInfo(); auto tl = ses.GetTimelineProperties(); bool play = pi.PlaybackStatus() == GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing;
         double dur = std::chrono::duration<double>(tl.EndTime() - tl.StartTime()).count(), pos = std::chrono::duration<double>(tl.Position()).count(); if (play && dur > 0) { double age = std::chrono::duration<double>(winrt::clock::now() - tl.LastUpdatedTime()).count(); if (age > 0 && age < 36000) pos += age; } if (pos > dur) pos = dur; auto c = pi.Controls();

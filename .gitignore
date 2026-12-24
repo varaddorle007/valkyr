@@ -6,7 +6,9 @@
 *.dat
 # made by the builds, they are in the releases
 /build/
+/Valkyr.exe
 /Deckhand.exe
+/Valkyr.apk
 /Deckhand.apk
 /dhlight.exe
 *.idsig

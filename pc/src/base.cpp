@@ -6,7 +6,7 @@
 #pragma comment(lib,"crypt32.lib")
 W wide(const S& s) { int n = MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), 0, 0); W w(n, 0); MultiByteToWideChar(CP_UTF8, 0, s.data(), (int)s.size(), &w[0], n); return w; }
 S utf8(const W& w) { int n = WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), 0, 0, 0, 0); S s(n, 0); WideCharToMultiByte(CP_UTF8, 0, w.data(), (int)w.size(), &s[0], n, 0, 0); return s; }
-S fmt(const char* f, ...) { char b[2048]; va_list a; va_start(a, f); int n = _vsnprintf_s(b, sizeof b, _TRUNCATE, f, a); va_end(a); return n < 0 ? S(b) : S(b, n); }
+S fmt(const char* f, ...) { char b[2048]; va_list a; va_start(a, f); int n = _vsnprintf_s(b, sizeof b, _TRUNCATE, f, a); va_end(a); if (n >= 0) return S(b, n); va_start(a, f); n = _vscprintf(f, a); va_end(a); if (n < 0) return S(b); S r(n + 1, 0); va_start(a, f); vsnprintf_s(&r[0], n + 1, _TRUNCATE, f, a); va_end(a); r.resize(n); return r; }
 W wfmt(const wchar_t* f, ...) { wchar_t b[2048]; va_list a; va_start(a, f); _vsnwprintf_s(b, 2048, _TRUNCATE, f, a); va_end(a); return b; }
 S jstr(const S& s) { S r = "\""; for (unsigned char c : s) { if (c == '"' || c == '\\') { r += '\\'; r += c; } else if (c < 32) r += fmt("\\u%04x", c); else r += c; } return r + "\""; }
 
@@ -41,7 +41,7 @@ W exeDir() { wchar_t b[MAX_PATH]; GetModuleFileNameW(0, b, MAX_PATH); W s = b; r
 W dataFile(const wchar_t* n) {                           // "data" next to the program if it is there already, otherwise the place Windows has for this
     static W d; if (d.empty()) { d = exeDir() + L"data"; DWORD a = GetFileAttributesW(d.c_str());
 #ifndef DH_TEST
-        if (a == INVALID_FILE_ATTRIBUTES) { wchar_t b[MAX_PATH]; if (GetEnvironmentVariableW(L"LOCALAPPDATA", b, MAX_PATH)) d = W(b) + L"\\Deckhand"; }
+        if (a == INVALID_FILE_ATTRIBUTES) { wchar_t b[MAX_PATH]; if (GetEnvironmentVariableW(L"LOCALAPPDATA", b, MAX_PATH)) { d = W(b) + L"\\Valkyr"; if (GetFileAttributesW(d.c_str()) == INVALID_FILE_ATTRIBUTES) MoveFileW((W(b) + L"\\Deckhand").c_str(), d.c_str()); } }      // up to version 1.1 the program was called Deckhand
 #endif
         CreateDirectoryW(d.c_str(), 0); (void)a; } return d + L"\\" + n; }
 bool readFile(const W& p, Bytes& b) { HANDLE f = CreateFileW(p.c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0); if (f == INVALID_HANDLE_VALUE) return false; DWORD n = GetFileSize(f, 0), g = 0; if (n > 8000000) { CloseHandle(f); return false; } b.resize(n); BOOL k = ReadFile(f, b.data(), n, &g, 0); CloseHandle(f); return k && g == n; }
@@ -80,5 +80,5 @@ void Store::load() {
 }
 void Store::save() {
     S s = "{\"me\":\"" + hex(me, 16) + "\",\"phones\":["; for (size_t i = 0; i < phones.size(); i++) { auto& p = phones[i]; s += (i ? "," : "") + S("{\"id\":") + jstr(p.id) + ",\"name\":" + jstr(p.name) + ",\"ip\":" + jstr(p.ip) + ",\"key\":\"" + hex(p.key, 32) + "\"}"; } s += "]}";
-    DATA_BLOB in = { (DWORD)s.size(), (BYTE*)s.data() }, out; if (CryptProtectData(&in, L"Deckhand", 0, 0, 0, CRYPTPROTECT_UI_FORBIDDEN, &out)) { writeFile(dataFile(L"phones.dat"), out.pbData, out.cbData); LocalFree(out.pbData); }
+    DATA_BLOB in = { (DWORD)s.size(), (BYTE*)s.data() }, out; if (CryptProtectData(&in, L"Valkyr", 0, 0, 0, CRYPTPROTECT_UI_FORBIDDEN, &out)) { writeFile(dataFile(L"phones.dat"), out.pbData, out.cbData); LocalFree(out.pbData); }
 }

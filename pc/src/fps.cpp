@@ -9,7 +9,7 @@
 static const GUID P_DXGI = { 0xCA11C036,0x0102,0x4A2D,{0xA6,0xAD,0xF0,0x3C,0xFE,0xD5,0xD3,0xC9} };
 static const GUID P_D3D9 = { 0x783ACA0A,0x790E,0x4D7F,{0x84,0x51,0xAA,0x85,0x05,0x11,0xC6,0xB9} };
 static const GUID P_DXGK = { 0x802EC45A,0x1E99,0x4B83,{0x99,0x20,0x87,0xC9,0x82,0x77,0xBA,0x9D} };
-static const wchar_t* SESSION = L"DeckhandFrames";
+static const wchar_t* SESSION = L"ValkyrFrames";
 
 struct Stream { DWORD pid; uint64_t key; int api; std::vector<int64_t> t; uint32_t head = 0, n = 0; int64_t last = 0;
     void add(int64_t q) {
@@ -108,6 +108,7 @@ static const Stream* best(const std::vector<DWORD>& pids, int64_t t) {
     }
     (void)rt; return b;
 }
+std::vector<DWORD> etw::live() { std::vector<DWORD> v; int64_t t = now(); AcquireSRWLockShared(&lk); for (auto s : ST) if (t - s->last < 2 * qpf && std::find(v.begin(), v.end(), s->pid) == v.end()) v.push_back(s->pid); ReleaseSRWLockShared(&lk); return v; }
 bool etw::snapshot(const std::vector<DWORD>& pids, Snap& o) {
     static std::vector<float> all; all.clear(); o = Snap();
     AcquireSRWLockShared(&lk);

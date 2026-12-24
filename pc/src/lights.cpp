@@ -44,16 +44,16 @@ static bool kb(const S& fx, int slot, int br, S& err) {
     if (memcmp(n, r, 42)) { ok = HidD_SetFeature(f, n, 42); if (!ok) err = "The external keyboard did not accept the colour"; } CloseHandle(f); return ok;
 }
 // ---- Laptop keyboard: HP lets only an administrator change it. The owner approves that once; afterwards Windows' task scheduler starts dhlight.exe for each colour. ----
-static ComPtr<IRegisteredTask> hpTask() { ComPtr<ITaskService> s; ComPtr<ITaskFolder> f; ComPtr<IRegisteredTask> t; if (SUCCEEDED(CoCreateInstance(CLSID_TaskScheduler, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&s))) && SUCCEEDED(s->Connect(_variant_t(), _variant_t(), _variant_t(), _variant_t())) && SUCCEEDED(s->GetFolder(_bstr_t(L"\\"), &f))) f->GetTask(_bstr_t(L"Deckhand keyboard light"), &t); return t; }
+static ComPtr<IRegisteredTask> hpTask() { ComPtr<ITaskService> s; ComPtr<ITaskFolder> f; ComPtr<IRegisteredTask> t; if (SUCCEEDED(CoCreateInstance(CLSID_TaskScheduler, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&s))) && SUCCEEDED(s->Connect(_variant_t(), _variant_t(), _variant_t(), _variant_t())) && SUCCEEDED(s->GetFolder(_bstr_t(L"\\"), &f))) if (FAILED(f->GetTask(_bstr_t(L"Valkyr keyboard light"), &t))) f->GetTask(_bstr_t(L"Deckhand keyboard light"), &t); return t; }
 static SRWLOCK lk = SRWLOCK_INIT; static CONDITION_VARIABLE cv = CONDITION_VARIABLE_INIT; static S want; static bool running;
 static DWORD WINAPI hpThread(void*) { CoInitializeEx(0, COINIT_MULTITHREADED); S last; for (;;) { S c; AcquireSRWLockExclusive(&lk); while (want.empty()) if (!SleepConditionVariableSRW(&cv, &lk, 20000, 0)) { running = false; ReleaseSRWLockExclusive(&lk); CoUninitialize(); return 0; } c = want; want.clear(); ReleaseSRWLockExclusive(&lk);
     if (c != last) { last = c; auto t = hpTask(); ComPtr<IRunningTask> r; if (t) t->Run(_variant_t(wide(c).c_str()), &r); } Sleep(300); } }      // at most three changes a second, always ending on the newest colour
 static bool hpKeyboard() { static int k = -1; if (k < 0) { wchar_t b[256] = L""; DWORD n = sizeof b; RegGetValueW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\BIOS", L"SystemProductName", RRF_RT_REG_SZ, 0, b, &n); k = wcsstr(b, L"Victus") || wcsstr(b, L"OMEN"); } return k == 1; }
 static bool laptop(const S& fx, DWORD c, int br, S& err) {
-    if (!hpTask()) { err = "Allow the laptop keyboard first: right-click Deckhand near the PC's clock"; return false; } auto m = [&](int sh) { return (int)(((c >> sh) & 255) * br / 100); };
+    if (!hpTask()) { err = "Allow the laptop keyboard first: right-click Valkyr near the PC's clock"; return false; } auto m = [&](int sh) { return (int)(((c >> sh) & 255) * br / 100); };
     AcquireSRWLockExclusive(&lk); want = fx == "off" ? S("off") : fmt("%02X%02X%02X", m(16), m(8), m(0)); if (!running) { running = true; CloseHandle(CreateThread(0, 131072, hpThread, 0, STACK_SIZE_PARAM_IS_A_RESERVATION, 0)); } ReleaseSRWLockExclusive(&lk); WakeConditionVariable(&cv); return true;
 }
-// ---- OpenRGB: a free program that knows hundreds of keyboards, mice, fans and memory sticks. When its server runs on this PC, Deckhand gives it the colour. ----
+// ---- OpenRGB: a free program that knows hundreds of keyboards, mice, fans and memory sticks. When its server runs on this PC, Valkyr gives it the colour. ----
 static SOCKET og = INVALID_SOCKET; static std::vector<int> ogLeds; static SRWLOCK ol = SRWLOCK_INIT;
 static void ogClose() { if (og != INVALID_SOCKET) closesocket(og); og = INVALID_SOCKET; ogLeds.clear(); }
 static bool ogSend(DWORD d, DWORD id, const Bytes& b) { Bytes o(16); memcpy(&o[0], "ORGB", 4); DWORD n = (DWORD)b.size(); memcpy(&o[4], &d, 4); memcpy(&o[8], &id, 4); memcpy(&o[12], &n, 4); o.insert(o.end(), b.begin(), b.end()); return send(og, (char*)o.data(), (int)o.size(), 0) == (int)o.size(); }
@@ -64,7 +64,7 @@ static int ogCount(const Bytes& b) {                      // the number of light
 }
 static bool ogOpen() {
     ogClose(); og = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP); sockaddr_in a = {}; a.sin_family = AF_INET; a.sin_port = htons(6742); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK); u_long nb = 1; ioctlsocket(og, FIONBIO, &nb); connect(og, (sockaddr*)&a, sizeof a); fd_set w; FD_ZERO(&w); FD_SET(og, &w); timeval tv = { 0, 150000 }; if (select(0, 0, &w, 0, &tv) != 1) { ogClose(); return false; }
-    nb = 0; ioctlsocket(og, FIONBIO, &nb); DWORD to = 1500; setsockopt(og, SOL_SOCKET, SO_RCVTIMEO, (char*)&to, sizeof to); setsockopt(og, SOL_SOCKET, SO_SNDTIMEO, (char*)&to, sizeof to); Bytes b; const char* n = "Deckhand"; if (!ogSend(0, 50, Bytes(n, n + 9)) || !ogSend(0, 0, {}) || !ogRecv(0, b) || b.size() < 4) { ogClose(); return false; } DWORD c; memcpy(&c, b.data(), 4); if (c > 64) c = 64;
+    nb = 0; ioctlsocket(og, FIONBIO, &nb); DWORD to = 1500; setsockopt(og, SOL_SOCKET, SO_RCVTIMEO, (char*)&to, sizeof to); setsockopt(og, SOL_SOCKET, SO_SNDTIMEO, (char*)&to, sizeof to); Bytes b; const char* n = "Valkyr"; if (!ogSend(0, 50, Bytes(n, n + 9)) || !ogSend(0, 0, {}) || !ogRecv(0, b) || b.size() < 4) { ogClose(); return false; } DWORD c; memcpy(&c, b.data(), 4); if (c > 64) c = 64;
     for (DWORD i = 0; i < c; i++) { if (!ogSend(i, 1, {}) || !ogRecv(1, b)) { ogClose(); return false; } ogLeds.push_back(ogCount(b)); if (ogLeds.back()) ogSend(i, 1100, {}); } return true;
 }
 static int ogHave() { AcquireSRWLockExclusive(&ol); int n = 0; if (ogOpen()) for (int l : ogLeds) n += l > 0; ReleaseSRWLockExclusive(&ol); return n; }

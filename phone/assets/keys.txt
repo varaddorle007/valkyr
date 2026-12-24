@@ -1,0 +1,427 @@
+// Ready-made shortcuts. One program starts with "= id | Name | exe files | words its name starts with | colour | flags | also take the sections of".
+// "# SECTION" starts a section. A shortcut is: Name = keys : picture @command (the command is only there when the program's own settings name it).
+// Keys with a space between them are pressed one after the other. Without keys: the shortcut has to be chosen in the program first. Flag g: works everywhere, the program need not be in front.
+
+= any | Any program ||| 0
+# EDIT
+Copy=ctrl+c:content_copy; Paste=ctrl+v:content_paste; Cut=ctrl+x:content_cut; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Select all=ctrl+a:select_all; Find=ctrl+f:search; Save=ctrl+s:save; Save as=ctrl+shift+s:save_as; Open=ctrl+o:folder_open; New=ctrl+n:add; Print=ctrl+p:print; Delete=delete:delete; Enter=enter:keyboard_return
+# WINDOW
+Full screen=f11:fullscreen; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Real size=ctrl+0:crop_free; Close tab=ctrl+w:tab; Next tab=ctrl+tab:chevron_right; Refresh=f5:refresh; Settings=ctrl+comma:settings; Left half=win+left:align_horizontal_left; Right half=win+right:align_horizontal_right; Maximise=win+up:open_in_full; Minimise=win+down:minimize; Other screen=win+shift+right:monitor; Last window=alt+tab:swap_horiz; Esc=esc:cancel; Close=alt+f4:close
+
+= fusion | Fusion | fusion360.exe | fusion, fusion 360, autodesk fusion | 2
+# SKETCH
+Line=l:show_chart@DrawPolyline; Rectangle=r:rectangle@ShapeRectangleTwoPoint; Circle=c:circle@CircleCenterRadius; Dimension=d:straighten@SketchDimension; Trim=t:content_cut@TrimSketchCmd; Offset=o:filter_none@Offset; Project=p:layers@ProjectNewCmd; Construction=x:line_style@SketchConstructionCmd; Delete=delete:delete@DeleteCommand; Done=enter:check@CommitCommand; Cancel=esc:close@CancelCommand; Again=space:replay@RepeatCommand
+# SOLID
+Extrude=e:publish@Extrude; Press pull=q:unfold_more@FusionPressPullCommand; Fillet=f:rounded_corner@FusionFilletEdgesCommand; Hole=h:adjust@FusionHoleCommand; Move=m:open_with@FusionMoveCommand; Joint=j:hub@JointAssembleCmdNew; As-built joint=shift+j:link@JointAsBuiltCmd; Appearance=a:palette@AppearanceCommand; Measure=i:square_foot@MeasureCommand; Show / hide=v:visibility@VisibilityToggleCmd; Compute all=ctrl+b:sync@FusionComputeAllCommand; Colour parts=shift+n:color_lens@FusionViewColorCyclingToggleCmd
+# VIEW
+Fit=f6:fit_screen@FitCommand; Shaded=ctrl+4:brightness_1@ViewVisualStyleCommand:ViewVisualStyleShaded; With edges=ctrl+5:view_in_ar@ViewVisualStyleCommand:ViewVisualStyleShadedWithEdgesHL; Hidden edges=ctrl+6:blur_on@ViewVisualStyleCommand:ViewVisualStyleShadedWithEdgesHLR; Wireframe=ctrl+7:grid_4x4@ViewVisualStyleCommand:ViewVisualStyleWireframe; Wire, hidden=ctrl+8:grid_on@ViewVisualStyleCommand:ViewVisualStyleWireframeHL; Wire, visible=ctrl+9:grid_3x3@ViewVisualStyleCommand:ViewVisualStyleWireframeHLR; One / four=shift+1:grid_view@SingleViewCmd; Full screen=ctrl+shift+f:fullscreen@ShowWorkspaceFullScreenCommand; Select window=1:highlight_alt@selectWindow; Select freely=2:gesture@selectFreeForm; Select paint=3:brush@selectPaint
+# FILE
+Save=ctrl+s:save@PLM360SaveCommand; Undo=ctrl+z:undo@UndoCommand; Redo=ctrl+y:redo@RedoCommand; Copy=ctrl+c:content_copy@CopyCommand; Paste=ctrl+v:content_paste@PasteCommand; Cut=ctrl+x:content_cut@CutCommand; New part=ctrl+n:add@NewPartDocumentCommand; New design=ctrl+shift+n:note_add@NewDocumentCommand:ShowDocumentTypePicker; Open=ctrl+o:folder_open@OpenCommand; Recover save=ctrl+shift+s:save_as@AutoSaveFilesCommand; Next tab=ctrl+tab:chevron_right@CycleTabsForwardCommand; Close=ctrl+w:close@CloseDocumentCommand
+# PANELS
+Workspace +=ctrl+]:arrow_forward@CycleWorkspacesForwardCommand; Workspace -=ctrl+[:arrow_back@CycleWorkspacesBackwardCommand; Browser=ctrl+alt+b:account_tree@ShowBrowserCommand; View cube=ctrl+alt+v:view_in_ar@ShowViewCubeCommand; Toolbar=ctrl+alt+t:construction@ShowCommandToolbarCommand; Navigation bar=ctrl+alt+n:navigation@ShowNavigationToolbarCommand; Layout reset=ctrl+alt+r:restart_alt@ResetToDefaultLayoutCommand; Data panel=ctrl+alt+p:dashboard@DashboardModeOpenCommand; Scripts=shift+s:code@ScriptsManagerCommand; Text commands=ctrl+alt+c:terminal@ShowTextCommandsCommand; Preferences=ctrl+comma:settings@PreferencesCommand; Home=ctrl+0:home@ShowFusionHomeCmd
+# TOOLPATH
+Generate=ctrl+g:sync@IronGenerateToolpath; Show paths=f7:timeline@IronShowHideAllToolpathMoves; Show stock=f8:view_in_ar@IronInProcessStockDisplay; Show tool=ctrl+t:build@IronShowHideToolOnCursor; Duplicate=ctrl+d:content_copy@IronDuplicate; Log=ctrl+l:article@IronShowLog
+
+= blender | Blender | blender.exe | blender | 2
+# EDIT
+Edit mode=tab:edit; Move=g:open_with; Rotate=r:rotate_right; Scale=s:aspect_ratio; Extrude=e:publish; Inset=i:filter_none; Bevel=ctrl+b:rounded_corner; Loop cut=ctrl+r:horizontal_split; Knife=k:content_cut; Fill=f:format_color_fill; Merge=m:merge_type; Separate=p:call_split; Vertex=1:scatter_plot; Edge=2:show_chart; Face=3:crop_square; UV unwrap=u:grid_on; Vertex menu=ctrl+v:more_horiz; Edge menu=ctrl+e:more_horiz; Face menu=ctrl+f:more_horiz; Smooth edit=o:radio_button_checked; Snap=shift+tab:grid_4x4
+# OBJECT
+Add=shift+a:add; Duplicate=shift+d:content_copy; Linked copy=alt+d:link; Delete=x:delete; Join=ctrl+j:join_full; Parent=ctrl+p:account_tree; Clear parent=alt+p:link_off; Apply=ctrl+a:check; Hide=h:visibility_off; Show all=alt+h:visibility; Keyframe=i:key; Select all=a:select_all; Select none=alt+a:deselect; Box select=b:highlight_alt; Paint select=c:brush; Invert=ctrl+i:flip; Mode menu=ctrl+tab:tune; Snap menu=shift+s:my_location; Collection=m:folder; Favourites=q:star
+# VIEW
+Front=num1:looks_one; Right=num3:looks_3; Top=num7:vertical_align_top; Camera=num0:videocam; Flat / depth=num5:view_in_ar; Other side=num9:flip; Zoom to it=numdot:center_focus_strong; Show all=home:fit_screen; Only this=numdiv:filter_center_focus; Shading=z:brightness_6; X-ray=alt+z:blur_on; Wireframe=shift+z:grid_4x4; Sidebar=n:view_sidebar; Tools=t:construction; Big area=ctrl+space:open_in_full; Camera here=ctrl+alt+num0:add_a_photo; Overlays=shift+alt+z:layers; Cursor home=shift+c:my_location
+# RUN
+Play=space:play_arrow; Render=f12:photo_camera; Render film=ctrl+f12:movie; Last render=f11:image; Search=f3:search; Last action=f9:tune; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo; First frame=shift+left:first_page; Last frame=shift+right:last_page; Next key=up:chevron_right; Key before=down:chevron_left; New file=ctrl+n:note_add; Open=ctrl+o:folder_open; Save as=ctrl+shift+s:save_as; Full screen=ctrl+alt+space:fullscreen
+# NODES
+Add node=shift+a:add; Group=ctrl+g:folder; Open group=tab:login; Mute node=m:visibility_off; Join frame=ctrl+j:crop_square; Copy with links=ctrl+shift+d:content_copy; See all=home:fit_screen; Hide node=h:unfold_less
+
+= voicemod | Voicemod | voicemod.exe, voicemoddesktop.exe | voicemod | 7 | g
+# KEYS YOU SET
+Voice on / off=:record_voice_over; Hear myself=:hearing; Mute mic=:mic_off; Background=:graphic_eq; Random voice=:casino; Censor beep=:volume_off; Stop sounds=:stop
+
+= kicad | KiCad | kicad.exe, eeschema.exe, pcbnew.exe | kicad | 5
+# SCHEMATIC
+Add symbol=a:add@eeschema.InteractiveDrawing.placeSymbol; Add power=p:bolt@eeschema.InteractiveDrawing.placePowerPort; Wire=w:show_chart@eeschema.InteractiveDrawingLineWireBus.drawWires; Bus=b:view_stream@eeschema.InteractiveDrawingLineWireBus.drawBusses; Label=l:label@eeschema.InteractiveDrawing.placeLabel; Global label=ctrl+l:public@eeschema.InteractiveDrawing.placeGlobalLabel; Sheet label=h:layers@eeschema.InteractiveDrawing.placeHierarchicalLabel; No connect=q:close@eeschema.InteractiveDrawing.placeNoConnect; Junction=j:fiber_manual_record@eeschema.InteractiveDrawing.placeJunction; Value=v:edit@eeschema.InteractiveEdit.editValue; Reference=u:tag@eeschema.InteractiveEdit.editReference; Footprint=f:developer_board@eeschema.InteractiveEdit.editFootprint; Properties=e:tune@eeschema.InteractiveEdit.properties; Mirror X=x:flip@eeschema.InteractiveEdit.mirrorV; Mirror Y=y:flip@eeschema.InteractiveEdit.mirrorH; Text=t:title@eeschema.InteractiveDrawing.placeSchematicText
+# BOARD
+Track=x:route@pcbnew.InteractiveRouter.SingleTrack; Via=v:adjust@pcbnew.InteractiveRouter.PlaceVia; Pair of tracks=6:compare_arrows@pcbnew.InteractiveRouter.DiffPair; Tune length=7:waves@pcbnew.LengthTuner.TuneSingleTrack; Footprint=a:add@pcbnew.InteractiveDrawing.placeFootprint; Zone=ctrl+shift+z:crop_square@pcbnew.InteractiveDrawing.zone; Fill zones=b:format_color_fill@pcbnew.ZoneFiller.zoneFillAll; Clear zones=ctrl+b:layers_clear@pcbnew.ZoneFiller.zoneUnfillAll; Flip side=f:flip@pcbnew.InteractiveEdit.flip; Drag 45=d:open_with@pcbnew.InteractiveMove.drag45Degree; Drag freely=g:gesture@pcbnew.InteractiveMove.dragFreeAngle; Get footprint=t:my_location@pcbnew.InteractiveSelection.FindMove; Wider=w:unfold_more@pcbnew.EditorControl.trackWidthInc; Thinner=shift+w:unfold_less@pcbnew.EditorControl.trackWidthDec; Front layer=pageup:vertical_align_top@pcbnew.Control.layerTop; Back layer=pagedown:vertical_align_bottom@pcbnew.Control.layerBottom; Update board=f8:sync@pcbnew.EditorControl.updatePcbFromSchematic; High contrast=ctrl+h:contrast@pcbnew.Control.highContrastMode
+# BOTH
+Move=m:open_with; Rotate=r:rotate_left; Delete=delete:delete; Duplicate=ctrl+d:content_copy; Repeat=insert:replay; 3D view=alt+3:view_in_ar@common.Control.show3DViewer; Measure=ctrl+shift+m:straighten@common.InteractiveTool.measureTool; Fit=home:fit_screen@common.Control.zoomFitScreen; Zoom in=f1:zoom_in@common.Control.zoomIn; Zoom out=f2:zoom_out@common.Control.zoomOut; Next grid=n:grid_4x4@common.Control.gridNext; Grid before=shift+n:grid_3x3@common.Control.gridPrev; Units=ctrl+u:square_foot@common.Control.toggleUnits; Find=ctrl+f:search; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Esc=esc:close
+
+= obs | OBS Studio | obs64.exe, obs32.exe | obs studio, obs | 7 | g
+# KEYS YOU SET
+Start recording=:fiber_manual_record@OBSBasic.StartRecording; Stop recording=:stop@OBSBasic.StopRecording; Pause recording=:pause@OBSBasic.PauseRecording; Go on recording=:play_arrow@OBSBasic.UnpauseRecording; Go live=:live_tv@OBSBasic.StartStreaming; End stream=:stop@OBSBasic.StopStreaming; Start replay=:replay@OBSBasic.StartReplayBuffer; Save replay=:save@ReplayBuffer.Save; Virtual camera=:videocam@OBSBasic.StartVirtualCam; Studio mode=:view_carousel@OBSBasic.EnablePreviewProgram; Transition=:swap_horiz@OBSBasic.Transition; Screenshot=:screenshot@OBSBasic.Screenshot
+
+= discord | Discord | discord.exe, discordptb.exe, discordcanary.exe | discord | 7
+# VOICE
+Mute=ctrl+shift+m:mic_off; Deafen=ctrl+shift+d:headset_off; Answer=ctrl+enter:call; Decline=esc:call_end; Voice channel=ctrl+shift+alt+v:headset_mic; Call=ctrl+quote:phone_in_talk
+# MOVE AROUND
+Quick switch=ctrl+k:search; Next channel=alt+down:arrow_downward; Channel before=alt+up:arrow_upward; Next unread=alt+shift+down:mark_chat_unread; Unread before=alt+shift+up:mark_chat_unread; Next server=ctrl+alt+down:expand_more; Server before=ctrl+alt+up:expand_less; Back to text=ctrl+b:arrow_back; Inbox=ctrl+i:inbox; Pinned=ctrl+p:push_pin; Members=ctrl+u:group; Search=ctrl+f:manage_search
+# CHAT
+Emoji=ctrl+e:emoji_emotions; GIF=ctrl+g:gif; Upload=ctrl+shift+u:upload_file; Read server=shift+esc:done_all; Read channel=esc:check; Edit last=up:edit; New group=ctrl+shift+t:group_add; Add server=ctrl+shift+n:add; Settings=ctrl+comma:settings; All shortcuts=ctrl+slash:keyboard
+
+= spotify | Spotify | spotify.exe | spotify | 4
+# PLAY
+Play=space:play_arrow; Next=ctrl+right:skip_next; Previous=ctrl+left:skip_previous; Forward=shift+right:fast_forward; Back=shift+left:fast_rewind; Louder=ctrl+up:volume_up; Quieter=ctrl+down:volume_down; Shuffle=ctrl+s:shuffle; Repeat=ctrl+r:repeat; Like=shift+alt+b:favorite
+# GO TO
+Search=ctrl+k:search; Home=shift+alt+h:home; Now playing=shift+alt+j:album; Queue=shift+alt+q:queue_music; Liked songs=shift+alt+s:favorite; Library=shift+alt+0:library_music; Playlists=shift+alt+1:playlist_play; Podcasts=shift+alt+2:mic; Artists=shift+alt+3:person; Albums=shift+alt+4:album; Made for you=shift+alt+m:auto_awesome; New music=shift+alt+n:new_releases; Charts=shift+alt+c:trending_up; New playlist=ctrl+n:playlist_add; Back=alt+left:arrow_back; Settings=ctrl+comma:settings
+
+= code | VS Code | code.exe, code - insiders.exe, vscodium.exe | visual studio code, vs code, vscodium | 6
+# CODE
+Command=ctrl+shift+p:terminal@workbench.action.showCommands; Open file=ctrl+p:search@workbench.action.quickOpen; Save=ctrl+s:save@workbench.action.files.save; Save all=ctrl+k s:save_as@workbench.action.files.saveAll; Format=shift+alt+f:format_align_left@editor.action.formatDocument; Comment=ctrl+slash:comment@editor.action.commentLine; Definition=f12:arrow_forward@editor.action.revealDefinition; References=shift+f12:list@editor.action.goToReferences; Rename=f2:edit@editor.action.rename; Quick fix=ctrl+period:lightbulb@editor.action.quickFix; Next same=ctrl+d:select_all@editor.action.addSelectionToNextFindMatch; All same=ctrl+shift+l:done_all@editor.action.selectHighlights; Line up=alt+up:arrow_upward@editor.action.moveLinesUpAction; Line down=alt+down:arrow_downward@editor.action.moveLinesDownAction; Copy line=shift+alt+down:content_copy@editor.action.copyLinesDownAction; Delete line=ctrl+shift+k:delete@editor.action.deleteLines; Undo=ctrl+z:undo@undo; Redo=ctrl+y:redo@redo; Go to line=ctrl+g:tag@workbench.action.gotoLine; Symbols=ctrl+shift+o:data_object@workbench.action.gotoSymbol; Back=alt+left:arrow_back@workbench.action.navigateBack
+# RUN
+Start=f5:play_arrow@workbench.action.debug.start; Run only=ctrl+f5:play_circle@workbench.action.debug.run; Stop=shift+f5:stop@workbench.action.debug.stop; Restart=ctrl+shift+f5:restart_alt@workbench.action.debug.restart; Breakpoint=f9:fiber_manual_record@editor.debug.action.toggleBreakpoint; Step over=f10:redo@workbench.action.debug.stepOver; Step in=f11:south@workbench.action.debug.stepInto; Step out=shift+f11:north@workbench.action.debug.stepOut; Build=ctrl+shift+b:build@workbench.action.tasks.build; Terminal=ctrl+grave:terminal@workbench.action.terminal.toggleTerminal; New terminal=ctrl+shift+grave:add@workbench.action.terminal.new
+# VIEW
+Files=ctrl+shift+e:folder@workbench.view.explorer; Search=ctrl+shift+f:search@workbench.action.findInFiles; Source control=ctrl+shift+g:account_tree@workbench.view.scm; Extensions=ctrl+shift+x:extension@workbench.view.extensions; Debug=ctrl+shift+d:bug_report@workbench.view.debug; Problems=ctrl+shift+m:error@workbench.actions.view.problems; Side bar=ctrl+b:view_sidebar@workbench.action.toggleSidebarVisibility; Panel=ctrl+j:call_to_action@workbench.action.togglePanel; Split=ctrl+backslash:vertical_split@workbench.action.splitEditor; Zen mode=ctrl+k z:self_improvement@workbench.action.toggleZenMode; Close tab=ctrl+w:close@workbench.action.closeActiveEditor; Reopen tab=ctrl+shift+t:restore@workbench.action.reopenClosedEditor; Preview=ctrl+shift+v:preview@markdown.showPreview; Bigger=ctrl+plus:zoom_in@workbench.action.zoomIn; Smaller=ctrl+minus:zoom_out@workbench.action.zoomOut; Full screen=f11:fullscreen@workbench.action.toggleFullScreen; Settings=ctrl+comma:settings@workbench.action.openSettings; Shortcuts=ctrl+k ctrl+s:keyboard@workbench.action.openGlobalKeybindings
+
+= cursor | Cursor | cursor.exe | cursor | 0 | | code
+# AI
+Agent=ctrl+i:smart_toy@composerMode.agent; Chat=ctrl+l:chat; Edit here=ctrl+k:auto_fix_high; Accept=ctrl+enter:check; Take suggestion=tab:keyboard_tab; Model=ctrl+slash:tune
+
+= antigravity | Antigravity | antigravity.exe | antigravity, google antigravity | 6 | | code
+# AI
+Agent=ctrl+l:smart_toy; Edit here=ctrl+i:auto_fix_high; Manager=ctrl+e:dashboard
+
+= windsurf | Windsurf | windsurf.exe | windsurf | 5 | | code
+# AI
+Cascade=ctrl+l:smart_toy; Edit here=ctrl+i:auto_fix_high
+
+= kiro | Kiro | kiro.exe | kiro | 7 | | code
+= trae | Trae | trae.exe | trae | 4 | | code
+
+= vs | Visual Studio | devenv.exe | visual studio 2, visual studio | 7
+# RUN
+Start=f5:play_arrow; Run only=ctrl+f5:play_circle; Stop=shift+f5:stop; Restart=ctrl+shift+f5:restart_alt; Build=ctrl+shift+b:build; Breakpoint=f9:fiber_manual_record; Step over=f10:redo; Step in=f11:south; Step out=shift+f11:north; Attach=ctrl+alt+p:link; Test all=ctrl+r a:science
+# CODE
+Go to all=ctrl+t:search; Definition=f12:arrow_forward; References=shift+f12:list; Rename=ctrl+r ctrl+r:edit; Quick fix=ctrl+period:lightbulb; Format=ctrl+k ctrl+d:format_align_left; Comment=ctrl+k ctrl+c:comment; Uncomment=ctrl+k ctrl+u:comments_disabled; Copy line=ctrl+d:content_copy; Line up=alt+up:arrow_upward; Line down=alt+down:arrow_downward; Next same=shift+alt+period:select_all; Find=ctrl+f:search; Find in files=ctrl+shift+f:manage_search; Save=ctrl+s:save; Save all=ctrl+shift+s:save_as; Back=ctrl+minus:arrow_back; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+# VIEW
+Solution=ctrl+alt+l:account_tree; Errors=ctrl+backslash e:error; Output=ctrl+alt+o:article; Terminal=ctrl+grave:terminal; Properties=f4:tune; Full screen=shift+alt+enter:fullscreen; Close tab=ctrl+f4:close
+
+= jetbrains | JetBrains | idea64.exe, pycharm64.exe, webstorm64.exe, clion64.exe, rider64.exe, goland64.exe, phpstorm64.exe, rustrover64.exe, datagrip64.exe | intellij, pycharm, webstorm, clion, jetbrains, rider, goland, phpstorm, rustrover, datagrip | 7
+# RUN
+Run=shift+f10:play_arrow; Debug=shift+f9:bug_report; Build=ctrl+f9:build; Stop=ctrl+f2:stop; Breakpoint=ctrl+f8:fiber_manual_record; Step over=f8:redo; Step in=f7:south; Step out=shift+f8:north; Go on=f9:play_circle; Choose run=shift+alt+f10:list
+# CODE
+Search all=shift shift:search; Action=ctrl+shift+a:terminal; Open file=ctrl+shift+n:description; Open class=ctrl+n:data_object; Recent=ctrl+e:history; Rename=shift+f6:edit; Refactor=ctrl+alt+shift+t:build; Format=ctrl+alt+l:format_align_left; Imports=ctrl+alt+o:cleaning_services; Quick fix=alt+enter:lightbulb; Generate=alt+insert:add; Comment=ctrl+slash:comment; Definition=ctrl+b:arrow_forward; Usages=alt+f7:list; Copy line=ctrl+d:content_copy; Delete line=ctrl+y:delete; Find in files=ctrl+shift+f:manage_search; Back=ctrl+alt+left:arrow_back; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+# VIEW
+Project=alt+1:folder; Terminal=alt+f12:terminal; Commit=ctrl+k:check; Push=ctrl+shift+k:upload; Update=ctrl+t:download; Hide panels=ctrl+shift+f12:fullscreen; Close tab=ctrl+f4:close; Settings=ctrl+alt+s:settings
+
+= androidstudio | Android Studio | studio64.exe | android studio | 4 | | jetbrains
+# ANDROID
+Logcat=alt+6:article; Apply changes=ctrl+f10:bolt; Apply code=ctrl+alt+f10:flash_on; Structure=ctrl+alt+shift+s:account_tree
+
+= sublime | Sublime Text | sublime_text.exe | sublime text | 2
+# CODE
+Command=ctrl+shift+p:terminal; Open file=ctrl+p:search; Next same=ctrl+d:select_all; All same=alt+f3:done_all; Select line=ctrl+l:format_align_left; Copy line=ctrl+shift+d:content_copy; Delete line=ctrl+shift+k:delete; Line up=ctrl+shift+up:arrow_upward; Line down=ctrl+shift+down:arrow_downward; Join lines=ctrl+shift+j:merge_type; Comment=ctrl+slash:comment; Symbols=ctrl+r:data_object; Go to line=ctrl+g:tag; Find in files=ctrl+shift+f:manage_search; Build=ctrl+b:build; Save=ctrl+s:save
+# VIEW
+Side bar=ctrl+k ctrl+b:view_sidebar; Two columns=shift+alt+2:vertical_split; One column=shift+alt+1:crop_square; Focus=shift+f11:self_improvement; Full screen=f11:fullscreen; Close tab=ctrl+w:close; Reopen tab=ctrl+shift+t:restore
+
+= notepadpp | Notepad++ | notepad++.exe | notepad++ | 4
+# TEXT
+Save=ctrl+s:save; Save all=ctrl+shift+s:save_as; Find=ctrl+f:search; Find in files=ctrl+shift+f:manage_search; Replace=ctrl+h:find_replace; Copy line=ctrl+d:content_copy; Delete line=ctrl+shift+l:delete; Line up=ctrl+shift+up:arrow_upward; Line down=ctrl+shift+down:arrow_downward; Comment=ctrl+q:comment; Small letters=ctrl+u:text_fields; Big letters=ctrl+shift+u:title; Go to line=ctrl+g:tag; Bookmark=ctrl+f2:bookmark; Next mark=f2:bookmarks; Fold all=alt+0:unfold_less; Unfold all=shift+alt+0:unfold_more; Play macro=ctrl+shift+p:play_arrow; Run=f5:terminal; New=ctrl+n:add; Close tab=ctrl+w:close; Reopen tab=ctrl+shift+t:restore
+
+= arduino | Arduino IDE | arduino ide.exe, arduino.exe | arduino | 5
+# SKETCH
+Check=ctrl+r:check; Upload=ctrl+u:upload; Serial monitor=ctrl+shift+m:article; With programmer=ctrl+shift+u:developer_board; Libraries=ctrl+shift+i:library_add; Boards=ctrl+shift+b:developer_board; Export file=ctrl+alt+s:file_download; Format=ctrl+t:format_align_left; Comment=ctrl+slash:comment; Find=ctrl+f:search; Save=ctrl+s:save; New=ctrl+n:add; Open=ctrl+o:folder_open; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Settings=ctrl+comma:settings
+
+= matlab | MATLAB | matlab.exe | matlab | 2
+# RUN
+Run=f5:play_arrow; Run section=ctrl+enter:play_circle; Stop=ctrl+c:stop; Breakpoint=f12:fiber_manual_record; Step=f10:redo; Step in=f11:south; Step out=shift+f11:north; End debug=shift+f5:close; Comment=ctrl+r:comment; Uncomment=ctrl+t:comments_disabled; Tidy up=ctrl+i:format_align_left; Command window=ctrl+0:terminal; Editor=ctrl+shift+0:edit; Save=ctrl+s:save; Find=ctrl+f:search
+
+= github | GitHub Desktop | githubdesktop.exe | github desktop | 7
+# GIT
+Push=ctrl+p:upload; Pull=ctrl+shift+p:download; Fetch=ctrl+shift+t:sync; Changes=ctrl+1:edit; History=ctrl+2:history; Repositories=ctrl+t:folder; Branches=ctrl+b:account_tree; New branch=ctrl+shift+n:add; Pull request=ctrl+r:merge_type; Open editor=ctrl+shift+a:code; Open folder=ctrl+shift+f:folder_open; On GitHub=ctrl+shift+g:public; Terminal=ctrl+grave:terminal; Settings=ctrl+comma:settings
+
+= terminal | Windows Terminal | windowsterminal.exe | terminal, windows terminal | 0
+# TERMINAL
+New tab=ctrl+shift+t:add@Terminal.OpenNewTab; Same again=ctrl+shift+d:content_copy@Terminal.DuplicateTab; Close=ctrl+shift+w:close@Terminal.ClosePane; Next tab=ctrl+tab:chevron_right@Terminal.NextTab; Tab before=ctrl+shift+tab:chevron_left@Terminal.PrevTab; Split=shift+alt+d:vertical_split@Terminal.DuplicatePaneAuto; Split right=shift+alt+plus:vertical_split@Terminal.DuplicatePaneRight; Split down=shift+alt+minus:horizontal_split@Terminal.DuplicatePaneDown; Copy=ctrl+shift+c:content_copy@Terminal.CopyToClipboard; Paste=ctrl+shift+v:content_paste@Terminal.PasteFromClipboard; Find=ctrl+shift+f:search@Terminal.FindText; Command=ctrl+shift+p:terminal@Terminal.ToggleCommandPalette; Stop program=ctrl+c:stop; Last command=up:arrow_upward; Enter=enter:keyboard_return; Full screen=f11:fullscreen@Terminal.ToggleFullscreen; Bigger=ctrl+plus:zoom_in@Terminal.IncreaseFontSize; Smaller=ctrl+minus:zoom_out@Terminal.DecreaseFontSize; Settings=ctrl+comma:settings@Terminal.OpenSettingsUI
+
+= chrome | Chrome | chrome.exe | google chrome, chrome | 6
+# TABS
+New tab=ctrl+t:add; Close tab=ctrl+w:close; Reopen tab=ctrl+shift+t:restore; Next tab=ctrl+tab:chevron_right; Tab before=ctrl+shift+tab:chevron_left; Back=alt+left:arrow_back; Forward=alt+right:arrow_forward; Reload=f5:refresh; Fresh reload=ctrl+f5:sync; Address=ctrl+l:link; Find=ctrl+f:search; Full screen=f11:fullscreen; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Real size=ctrl+0:crop_free; New window=ctrl+n:open_in_new; Private=ctrl+shift+n:visibility_off; Bookmark=ctrl+d:star; Bookmarks=ctrl+shift+o:bookmarks; History=ctrl+h:history; Downloads=ctrl+j:download
+# YOUTUBE
+Play=k:play_arrow; Back 10 s=j:replay_10; On 10 s=l:forward_10; Full screen=f:fullscreen; Theatre=t:crop_16_9; Small player=i:picture_in_picture_alt; Mute=m:volume_off; Subtitles=c:closed_caption; Next video=shift+n:skip_next; Faster=shift+period:speed; Slower=shift+comma:slow_motion_video; From start=0:first_page; Frame on=period:chevron_right; Frame back=comma:chevron_left
+# TOOLS
+Dev tools=f12:code; Console=ctrl+shift+j:terminal; Inspect=ctrl+shift+c:colorize; Page source=ctrl+u:data_object; Print=ctrl+p:print; Save page=ctrl+s:save; Task manager=shift+esc:memory; Clear data=ctrl+shift+delete:delete_sweep
+
+= brave | Brave | brave.exe | brave | 2 | | chrome
+= edge | Edge | msedge.exe | microsoft edge | 5 | | chrome
+= opera | Opera | opera.exe | opera | 1 | | chrome
+= vivaldi | Vivaldi | vivaldi.exe | vivaldi | 1 | | chrome
+
+= firefox | Firefox | firefox.exe, zen.exe | firefox, mozilla firefox, zen | 2
+# TABS
+New tab=ctrl+t:add; Close tab=ctrl+w:close; Reopen tab=ctrl+shift+t:restore; Next tab=ctrl+tab:chevron_right; Tab before=ctrl+shift+tab:chevron_left; Back=alt+left:arrow_back; Forward=alt+right:arrow_forward; Reload=f5:refresh; Fresh reload=ctrl+f5:sync; Address=ctrl+l:link; Find=ctrl+f:search; Full screen=f11:fullscreen; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Real size=ctrl+0:crop_free; New window=ctrl+n:open_in_new; Private=ctrl+shift+p:visibility_off; Bookmark=ctrl+d:star; Bookmarks=ctrl+shift+o:bookmarks; Reading view=f9:menu_book; Downloads=ctrl+j:download
+# YOUTUBE
+Play=k:play_arrow; Back 10 s=j:replay_10; On 10 s=l:forward_10; Full screen=f:fullscreen; Theatre=t:crop_16_9; Small player=i:picture_in_picture_alt; Mute=m:volume_off; Subtitles=c:closed_caption; Next video=shift+n:skip_next; Faster=shift+period:speed; Slower=shift+comma:slow_motion_video; From start=0:first_page
+
+= resolve | DaVinci Resolve | resolve.exe | davinci resolve | 6
+# EDIT
+Play=space:play_arrow; Blade=b:content_cut; Select=a:near_me; Trim=t:unfold_more; Split=ctrl+b:call_split; In=i:first_page; Out=o:last_page; Insert=f9:add; Overwrite=f10:edit; Replace=f11:swap_horiz; On top=f12:vertical_align_top; At the end=shift+f12:last_page; Delete=backspace:delete; Close the gap=delete:delete_sweep; Transition=ctrl+t:compare; Marker=m:bookmark; Snap=n:grid_4x4; Clip off=d:visibility_off; Speed=ctrl+r:speed; Length=ctrl+d:timer; Paste look=alt+v:content_paste
+# COLOUR
+New node=alt+s:add; Parallel node=alt+p:view_stream; Layer node=alt+l:layers; Node on / off=ctrl+d:visibility; All off=shift+d:compare; Save still=ctrl+alt+g:photo_camera; Highlight=shift+h:highlight
+# PAGES
+Media=shift+2:perm_media; Cut=shift+3:content_cut; Edit=shift+4:movie; Fusion=shift+5:auto_awesome; Colour=shift+6:palette; Fairlight=shift+7:graphic_eq; Deliver=shift+8:rocket_launch; Projects=shift+1:folder; Project settings=shift+9:settings; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo; Import=ctrl+i:file_open; New timeline=ctrl+n:add; Show all=shift+z:fit_screen; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Big viewer=ctrl+f:fullscreen
+
+= premiere | Premiere Pro | adobe premiere pro.exe | adobe premiere pro, premiere | 7
+# EDIT
+Play=space:play_arrow; Razor=c:content_cut; Select=v:near_me; Cut here=ctrl+k:call_split; Cut all tracks=ctrl+shift+k:horizontal_split; Trim start=q:first_page; Trim end=w:last_page; Close the gap=shift+delete:delete_sweep; In=i:login; Out=o:logout; Insert=comma:add; Overwrite=period:edit; Marker=m:bookmark; Transition=ctrl+d:compare; Sound fade=ctrl+shift+d:graphic_eq; Speed=ctrl+r:speed; Snap=s:grid_4x4; Group=ctrl+g:folder; Link=ctrl+l:link; Text=t:title; Frame match=f:image_search
+# TOOLS
+Track select=a:east; Ripple=b:unfold_more; Rolling=n:compare_arrows; Rate stretch=r:timelapse; Slip=y:swap_horiz; Slide=u:sync_alt; Pen=p:edit; Hand=h:pan_tool; Zoom all=backslash:fit_screen; Render=enter:movie; Import=ctrl+i:file_open; Export=ctrl+m:rocket_launch; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo; Big panel=grave:open_in_full
+
+= aftereffects | After Effects | afterfx.exe | adobe after effects, after effects | 7
+# LAYER
+Position=p:open_with; Scale=s:aspect_ratio; Rotation=r:rotate_right; Opacity=t:opacity; Anchor=a:anchor; Keyframes=u:key; Mask=m:crop_square; New solid=ctrl+y:crop_square; New null=ctrl+alt+shift+y:crop_free; Adjustment=ctrl+alt+y:tune; Camera=ctrl+alt+shift+c:videocam; Light=ctrl+alt+shift+l:lightbulb; Pre-compose=ctrl+shift+c:folder; Split=ctrl+shift+d:call_split; Duplicate=ctrl+d:content_copy; Trim start=alt+[:first_page; Trim end=alt+]:last_page; Easy ease=f9:show_chart; Fit to frame=ctrl+alt+f:fit_screen; Time remap=ctrl+alt+t:timelapse; Graph=shift+f3:show_chart
+# TOOLS
+Select=v:near_me; Hand=h:pan_tool; Zoom=z:zoom_in; Rotate=w:rotate_right; Shape=q:category; Pen=g:edit; Text=ctrl+t:title; Brush=ctrl+b:brush; Roto=alt+w:content_cut; Play=space:play_arrow; Work start=b:login; Work end=n:logout; New comp=ctrl+n:add; Comp settings=ctrl+k:settings; Render list=ctrl+m:movie; Import=ctrl+i:file_open; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= capcut | CapCut | capcut.exe | capcut | 9
+# EDIT
+Play=space:play_arrow; Split=ctrl+b:call_split; Split all=ctrl+shift+b:horizontal_split; Cut left=q:first_page; Cut right=w:last_page; Blade=b:content_cut; Select=a:near_me; Delete=delete:delete; Copy=ctrl+c:content_copy; Paste=ctrl+v:content_paste; Copy look=ctrl+shift+c:format_paint; Paste look=ctrl+shift+v:palette; Group=ctrl+g:folder; Ungroup=ctrl+shift+g:folder_open; Marker=m:bookmark; Snap=n:grid_4x4; Magnet=p:join_full; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Import=ctrl+i:file_open; Export=ctrl+e:rocket_launch; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= photoshop | Photoshop | photoshop.exe | adobe photoshop, photoshop | 6
+# TOOLS
+Move=v:open_with; Marquee=m:highlight_alt; Lasso=l:gesture; Smart select=w:auto_fix_high; Crop=c:crop; Picker=i:colorize; Heal=j:healing; Brush=b:brush; Clone=s:content_copy; Eraser=e:auto_fix_normal; Gradient=g:gradient; Pen=p:edit; Text=t:title; Shape=u:category; Hand=h:pan_tool; Swap colours=x:swap_horiz; Black / white=d:contrast; Bigger=]:add_circle; Smaller=[:remove_circle; Quick mask=q:masks; Screen mode=f:fullscreen
+# LAYER
+New layer=ctrl+shift+n:add; Duplicate=ctrl+j:content_copy; Merge=ctrl+e:merge_type; Merge all=ctrl+shift+e:layers; Group=ctrl+g:folder; Clip=ctrl+alt+g:south; Transform=ctrl+t:transform; Fill=shift+f5:format_color_fill; Deselect=ctrl+d:deselect; Invert select=ctrl+shift+i:flip; Edge refine=ctrl+alt+r:blur_on; Select all=ctrl+a:select_all
+# PICTURE
+Levels=ctrl+l:equalizer; Curves=ctrl+m:show_chart; Hue=ctrl+u:palette; Invert=ctrl+i:invert_colors; Camera Raw=ctrl+shift+a:camera; Last filter=ctrl+alt+f:replay; Image size=ctrl+alt+i:photo_size_select_large; Canvas size=ctrl+alt+c:aspect_ratio; Fit=ctrl+0:fit_screen; Real size=ctrl+1:crop_free; Rulers=ctrl+r:straighten; Hide panels=tab:visibility_off; Undo=ctrl+z:undo; Step back=ctrl+alt+z:history; Save=ctrl+s:save; Save as=ctrl+shift+s:save_as; Export as=ctrl+alt+shift+w:rocket_launch; For the web=ctrl+alt+shift+s:public
+
+= illustrator | Illustrator | illustrator.exe | adobe illustrator, illustrator | 2
+# TOOLS
+Select=v:near_me; Direct select=a:ads_click; Pen=p:edit; Text=t:title; Line=backslash:show_chart; Rectangle=m:rectangle; Ellipse=l:circle; Brush=b:brush; Pencil=n:create; Eraser=shift+e:auto_fix_normal; Rotate=r:rotate_right; Scale=s:aspect_ratio; Width=shift+w:line_weight; Shape builder=shift+m:join_full; Gradient=g:gradient; Picker=i:colorize; Artboard=shift+o:crop_free; Fill / line=x:swap_horiz
+# OBJECT
+Group=ctrl+g:folder; Ungroup=ctrl+shift+g:folder_open; Lock=ctrl+2:lock; Unlock all=ctrl+alt+2:lock_open; To front=ctrl+shift+]:flip_to_front; To back=ctrl+shift+[:flip_to_back; Join=ctrl+j:join_full; Clip mask=ctrl+7:crop; Undo mask=ctrl+alt+7:crop_free; Compound=ctrl+8:layers; Text to shape=ctrl+shift+o:text_fields; Do again=ctrl+d:replay; Same place=ctrl+shift+v:content_paste; Outlines=ctrl+y:grid_4x4; Guides=ctrl+u:straighten; Fit=ctrl+0:fit_screen; For the web=ctrl+alt+shift+s:public; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= lightroom | Lightroom | lightroom.exe, lightroomcc.exe | adobe lightroom, lightroom | 6
+# SORT
+Grid=g:grid_view; Big=e:image; Compare=c:compare; Survey=n:view_carousel; Pick=p:flag; Reject=x:close; No flag=u:outlined_flag; 1 star=1:looks_one; 3 stars=3:looks_3; 5 stars=5:looks_5; Next=right:chevron_right; Before=left:chevron_left
+# DEVELOP
+Develop=d:tune; Crop=r:crop; Heal=q:healing; Brush=k:brush; Gradient=m:gradient; Round mask=shift+m:radio_button_checked; Auto tone=ctrl+u:auto_fix_high; Black and white=v:contrast; Before / after=backslash:compare; Copy look=ctrl+shift+c:content_copy; Paste look=ctrl+shift+v:content_paste; Reset=ctrl+shift+r:restart_alt; Lights out=l:nightlight; Full screen=f:fullscreen; Virtual copy=ctrl+quote:filter_none; Export=ctrl+shift+e:rocket_launch; Import=ctrl+shift+i:file_open; Undo=ctrl+z:undo
+
+= indesign | InDesign | indesign.exe | adobe indesign, indesign | 8
+# LAYOUT
+Select=v:near_me; Direct select=a:ads_click; Text=t:title; Frame=f:crop_din; Rectangle=m:rectangle; Pen=p:edit; Preview=w:preview; Place=ctrl+d:image; Group=ctrl+g:folder; Frame options=ctrl+b:tune; New page=ctrl+shift+p:note_add; Fit page=ctrl+0:fit_screen; Fit spread=ctrl+alt+0:menu_book; Text styles=f11:format_align_left; Letter styles=shift+f11:text_fields; Links=ctrl+shift+d:link; Swatches=f5:palette; Layers=f7:layers; Find=ctrl+f:search; Export=ctrl+e:rocket_launch; Package=ctrl+alt+shift+p:inventory_2; Save=ctrl+s:save; Undo=ctrl+z:undo
+
+= acrobat | Acrobat | acrobat.exe, acrord32.exe | adobe acrobat, adobe reader | 1
+# READ
+Find=ctrl+f:search; Print=ctrl+p:print; Whole page=ctrl+0:fit_screen; Page width=ctrl+2:swap_horiz; Real size=ctrl+1:crop_free; Full screen=ctrl+l:fullscreen; Reading view=ctrl+h:menu_book; Go to page=ctrl+shift+n:tag; First page=home:first_page; Last page=end:last_page; Turn=ctrl+shift+plus:rotate_right; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Save=ctrl+s:save; Close=ctrl+w:close
+
+= gimp | GIMP | gimp-3.0.exe, gimp-3.exe, gimp-2.10.exe, gimp.exe | gimp, gnu image manipulation | 3
+# TOOLS
+Move=m:open_with; Rectangle=r:highlight_alt; Ellipse=e:circle; Lasso=f:gesture; Magic wand=u:auto_fix_high; Crop=shift+c:crop; Transform=shift+t:transform; Rotate=shift+r:rotate_right; Scale=shift+s:aspect_ratio; Fill=shift+b:format_color_fill; Gradient=g:gradient; Pencil=n:create; Brush=p:brush; Eraser=shift+e:auto_fix_normal; Clone=c:content_copy; Heal=h:healing; Text=t:title; Picker=o:colorize; Swap colours=x:swap_horiz; Black / white=d:contrast
+# PICTURE
+New layer=ctrl+shift+n:add; Copy layer=ctrl+shift+d:content_copy; Merge=ctrl+m:merge_type; Deselect=ctrl+shift+a:deselect; Invert select=ctrl+i:flip; Quick mask=shift+q:masks; Fit=ctrl+shift+j:fit_screen; Real size=1:crop_free; Hide panels=tab:visibility_off; Full screen=f11:fullscreen; Export=ctrl+shift+e:rocket_launch; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= inkscape | Inkscape | inkscape.exe | inkscape | 0
+# DRAW
+Select=s:near_me; Points=n:timeline; Rectangle=r:rectangle; Circle=e:circle; Pencil=p:create; Pen=b:edit; Brush=c:brush; Text=t:title; Gradient=g:gradient; Picker=d:colorize; Fill and line=ctrl+shift+f:format_color_fill; Align=ctrl+shift+a:align_horizontal_center
+# OBJECT
+Group=ctrl+g:folder; Ungroup=ctrl+shift+g:folder_open; Add shapes=ctrl+plus:join_full; Cut out=ctrl+minus:content_cut; To path=ctrl+shift+c:gesture; Line to path=ctrl+alt+c:line_weight; Duplicate=ctrl+d:content_copy; Flip sideways=h:flip; Flip up=v:swap_vert; Up=pageup:flip_to_front; Down=pagedown:flip_to_back; See all=4:fit_screen; See page=5:crop_free; Export=ctrl+shift+e:rocket_launch; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= krita | Krita | krita.exe | krita | 8
+# PAINT
+Brush=b:brush; Eraser=e:auto_fix_normal; Fill=f:format_color_fill; Gradient=g:gradient; Move=t:open_with; Transform=ctrl+t:transform; Crop=c:crop; Picker=p:colorize; Swap colours=x:swap_horiz; Black / white=d:contrast; Bigger=]:add_circle; Smaller=[:remove_circle; Lighter=l:light_mode; Darker=k:dark_mode; Mirror view=m:flip; Only canvas=tab:fullscreen; Turn left=4:rotate_left; Straight=5:crop_free; Turn right=6:rotate_right; New layer=insert:add; Copy layer=ctrl+j:content_copy; Merge=ctrl+e:merge_type; Deselect=ctrl+shift+a:deselect; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= clipstudio | Clip Studio Paint | clipstudiopaint.exe | clip studio paint | 6
+# PAINT
+Pen=p:create; Brush=b:brush; Eraser=e:auto_fix_normal; Fill=g:format_color_fill; Move layer=k:open_with; Select=m:highlight_alt; Magic wand=w:auto_fix_high; Picker=i:colorize; Turn=r:rotate_right; Hand=h:pan_tool; Transform=ctrl+t:transform; Deselect=ctrl+d:deselect; New layer=ctrl+shift+n:add; Swap colours=x:swap_horiz; Bigger=]:add_circle; Smaller=[:remove_circle; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= figma | Figma | figma.exe | figma | 8
+# TOOLS
+Move=v:near_me; Frame=f:crop_free; Rectangle=r:rectangle; Ellipse=o:circle; Line=l:show_chart; Arrow=shift+l:north_east; Text=t:title; Pen=p:edit; Hand=h:pan_tool; Comment=c:chat_bubble; Scale=k:aspect_ratio; Picker=i:colorize; Dev mode=shift+d:code; Actions=ctrl+k:search
+# OBJECT
+Auto layout=shift+a:view_stream; Component=ctrl+alt+k:category; Detach=ctrl+alt+b:link_off; Mask=ctrl+alt+m:masks; Group=ctrl+g:folder; Duplicate=ctrl+d:content_copy; Flatten=ctrl+e:layers; Outline=ctrl+alt+o:line_style; To front=]:flip_to_front; To back=[:flip_to_back; Copy as PNG=ctrl+shift+c:image; Paste over=ctrl+shift+v:content_paste; Export=ctrl+shift+e:rocket_launch
+# VIEW
+Fit all=shift+1:fit_screen; Fit choice=shift+2:center_focus_strong; Real size=shift+0:crop_free; Hide menus=ctrl+backslash:visibility_off; Layers=alt+1:layers; Assets=alt+2:category; Rulers=shift+r:straighten; Present=ctrl+alt+enter:play_arrow; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= canva | Canva | canva.exe | canva | 5
+# DESIGN
+Text=t:title; Line=l:show_chart; Rectangle=r:rectangle; Circle=c:circle; Group=ctrl+g:folder; Ungroup=ctrl+shift+g:folder_open; Duplicate=ctrl+d:content_copy; Forward=ctrl+]:flip_to_front; Backward=ctrl+[:flip_to_back; Lock=shift+alt+l:lock; Link=ctrl+k:link; Bold=ctrl+b:format_bold; Italic=ctrl+i:format_italic; Capitals=ctrl+shift+k:text_fields; Rulers=shift+r:straighten; Present=ctrl+alt+p:play_arrow; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= paint | Paint | mspaint.exe | paint | 6
+# DRAW
+New=ctrl+n:add; Open=ctrl+o:folder_open; Save=ctrl+s:save; Save as=f12:save_as; Resize=ctrl+w:aspect_ratio; Size info=ctrl+e:info; Select all=ctrl+a:select_all; Crop=ctrl+shift+x:crop; Turn=ctrl+r:rotate_right; Grid=ctrl+g:grid_on; Rulers=ctrl+shift+r:straighten; Thicker=ctrl+plus:line_weight; Thinner=ctrl+minus:line_weight; Full screen=f11:fullscreen; Copy=ctrl+c:content_copy; Paste=ctrl+v:content_paste; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= unity | Unity | unity.exe | unity hub, unity | 0
+# PLAY
+Play=ctrl+p:play_arrow; Pause=ctrl+shift+p:pause; One frame=ctrl+alt+p:skip_next; Save=ctrl+s:save; Build=ctrl+shift+b:build; Build and run=ctrl+b:rocket_launch; Refresh=ctrl+r:sync; Search=ctrl+k:search; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+# SCENE
+Hand=q:pan_tool; Move=w:open_with; Rotate=e:rotate_right; Scale=r:aspect_ratio; Rect=t:crop_square; All in one=y:transform; Pivot=z:adjust; Global=x:public; Go to it=f:center_focus_strong; Duplicate=ctrl+d:content_copy; Empty object=ctrl+shift+n:crop_free; Empty child=shift+alt+n:account_tree; On / off=shift+alt+a:visibility; Move to view=ctrl+alt+f:my_location; Match view=ctrl+shift+f:videocam; Delete=delete:delete
+# WINDOWS
+Scene=ctrl+1:view_in_ar; Game=ctrl+2:sports_esports; Inspector=ctrl+3:info; Hierarchy=ctrl+4:account_tree; Project=ctrl+5:folder; Animation=ctrl+6:movie; Console=ctrl+shift+c:terminal; Big window=shift+space:open_in_full
+
+= unreal | Unreal Engine | unrealeditor.exe, ue4editor.exe | unreal engine, unreal editor | 0
+# PLAY
+Play=alt+p:play_arrow; Stop=esc:stop; Eject=f8:eject; Simulate=alt+s:science; Save=ctrl+s:save; Save all=ctrl+shift+s:save_as; Content=ctrl+space:folder; Open asset=ctrl+p:search; Compile=f7:build; Live coding=ctrl+alt+f11:bolt; Console=grave:terminal; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+# SCENE
+Move=w:open_with; Rotate=e:rotate_right; Scale=r:aspect_ratio; Go to it=f:center_focus_strong; To the floor=end:vertical_align_bottom; Duplicate=ctrl+d:content_copy; Group=ctrl+g:folder; Ungroup=shift+g:folder_open; Hide=h:visibility_off; Show all=ctrl+h:visibility; Game view=g:sports_esports; Delete=delete:delete
+# VIEW
+Full screen=f11:fullscreen; Wireframe=alt+2:grid_4x4; No light=alt+3:light_mode; Lit=alt+4:lightbulb; Depth=alt+g:view_in_ar; Front=alt+h:looks_one; Side=alt+k:looks_3; Top=alt+j:vertical_align_top; Find=ctrl+f:search
+
+= godot | Godot | godot.exe | godot | 6
+# RUN
+Run=f5:play_arrow; Run scene=f6:play_circle; Pause=f7:pause; Stop=f8:stop; Save=ctrl+s:save; Add node=ctrl+a:add; Add scene=ctrl+shift+a:account_tree; Duplicate=ctrl+d:content_copy; Open=shift+alt+o:search; Help=f1:help; Breakpoint=f9:fiber_manual_record; Step over=f10:redo; Step in=f11:south; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+# VIEW
+2D=ctrl+f1:crop_square; 3D=ctrl+f2:view_in_ar; Script=ctrl+f3:code; Assets=ctrl+f4:storefront; Select=q:near_me; Move=w:open_with; Rotate=e:rotate_right; Scale=r:aspect_ratio; Only editor=ctrl+shift+f11:self_improvement; Go to it=f:center_focus_strong
+
+= roblox | Roblox Studio | robloxstudiobeta.exe | roblox studio | 6
+# BUILD
+Play=f5:play_arrow; Play here=f8:play_circle; Stop=shift+f5:stop; Select=ctrl+1:near_me; Move=ctrl+2:open_with; Scale=ctrl+3:aspect_ratio; Rotate=ctrl+4:rotate_right; Go to it=f:center_focus_strong; Duplicate=ctrl+d:content_copy; Group=ctrl+g:folder; Ungroup=ctrl+u:folder_open; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= maya | Maya | maya.exe | autodesk maya, maya | 5
+# MODEL
+Select=q:near_me; Move=w:open_with; Rotate=e:rotate_right; Scale=r:aspect_ratio; Object=f8:category; Vertex=f9:scatter_plot; Edge=f10:show_chart; Face=f11:crop_square; UV=f12:grid_on; Extrude=ctrl+e:publish; Bevel=ctrl+b:rounded_corner; Duplicate=ctrl+d:content_copy; Group=ctrl+g:folder; Parent=p:account_tree; Unparent=shift+p:link_off; Again=g:replay; Clean history=shift+alt+d:cleaning_services; Set key=s:key
+# VIEW
+Go to it=f:center_focus_strong; See all=a:fit_screen; Wireframe=4:grid_4x4; Shaded=5:brightness_1; Textured=6:texture; Lit=7:lightbulb; Rough=1:hexagon; Smooth=3:circle; Play=alt+v:play_arrow; Modelling=f2:category; Rigging=f3:accessibility_new; Animation=f4:movie; Effects=f5:auto_awesome; Rendering=f6:photo_camera; Save=ctrl+s:save; Undo=z:undo; Redo=shift+z:redo
+
+= max | 3ds Max | 3dsmax.exe | 3ds max, autodesk 3ds max | 5
+# MODEL
+Select=q:near_me; Move=w:open_with; Rotate=e:rotate_right; Scale=r:aspect_ratio; Vertex=1:scatter_plot; Edge=2:show_chart; Border=3:crop_din; Polygon=4:crop_square; Element=5:category; Clone=ctrl+v:content_copy; Snap=s:grid_4x4; Angle snap=a:rotate_90_degrees_ccw; Only this=alt+q:filter_center_focus; Auto key=n:key; Material=m:texture; Render=shift+q:photo_camera; Render settings=f10:settings
+# VIEW
+Top=t:vertical_align_top; Front=f:looks_one; Left=l:looks_two; Depth=p:view_in_ar; Camera=c:videocam; Wireframe=f3:grid_4x4; Edges=f4:grid_on; Grid=g:grid_3x3; Go to it=z:center_focus_strong; One / four=alt+w:grid_view; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= cinema4d | Cinema 4D | cinema 4d.exe | cinema 4d, maxon cinema 4d | 6
+# WORK
+Move=e:open_with; Scale=t:aspect_ratio; Rotate=r:rotate_right; Select=9:brush; Editable=c:edit; Go to it=s:center_focus_strong; See all=h:fit_screen; Play=f8:play_arrow; Keyframe=f9:key; Render view=ctrl+r:photo_camera; Render=shift+r:movie; Render settings=ctrl+b:settings; Command=shift+c:search; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= zbrush | ZBrush | zbrush.exe | zbrush | 2
+# SCULPT
+Edit=t:edit; Draw=q:brush; Move=w:open_with; Scale=e:aspect_ratio; Rotate=r:rotate_right; Brush size=s:radio_button_checked; Strength=u:opacity; Strength Z=o:tune; Symmetry=x:flip; Go to it=f:center_focus_strong; Divide=ctrl+d:grid_4x4; Finer=d:add_circle; Coarser=shift+d:remove_circle; Depth=p:view_in_ar; Poly frame=shift+f:grid_on; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo; Save=ctrl+s:save
+
+= sketchup | SketchUp | sketchup.exe | sketchup | 1
+# DRAW
+Select=space:near_me; Line=l:show_chart; Rectangle=r:rectangle; Circle=c:circle; Arc=a:timelapse; Push / pull=p:publish; Move=m:open_with; Rotate=q:rotate_right; Scale=s:aspect_ratio; Offset=f:filter_none; Paint=b:format_paint; Eraser=e:auto_fix_normal; Measure=t:straighten; Component=g:category; Orbit=o:360; Pan=h:pan_tool; Zoom=z:zoom_in; See all=shift+z:fit_screen; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= solidworks | SOLIDWORKS | sldworks.exe | solidworks | 1
+# PART
+Line=l:show_chart; Shortcut bar=s:apps; Again=enter:replay; Rebuild=ctrl+b:sync; Full rebuild=ctrl+q:build; Magnify=g:zoom_in; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Delete=delete:delete
+# VIEW
+Straight on=ctrl+8:center_focus_strong; Front=ctrl+1:looks_one; Back=ctrl+2:looks_two; Left=ctrl+3:looks_3; Right=ctrl+4:looks_4; Top=ctrl+5:vertical_align_top; Bottom=ctrl+6:vertical_align_bottom; Tilted=ctrl+7:view_in_ar; Fit=f:fit_screen; Choose view=space:apps; Last view=ctrl+shift+z:history; Hide tree=f9:view_sidebar; Full screen=f11:fullscreen; Hide panels=f10:visibility_off
+
+= autocad | AutoCAD | acad.exe, acadlt.exe | autocad | 1
+# DRAW
+Line=l enter:show_chart; Polyline=p l enter:timeline; Circle=c enter:circle; Arc=a enter:timelapse; Rectangle=r e c enter:rectangle; Hatch=h enter:texture; Text=t enter:title; Dimension=d i m enter:straighten; Again=enter:replay; Cancel=esc:close
+# CHANGE
+Move=m enter:open_with; Copy=c o enter:content_copy; Rotate=r o enter:rotate_right; Mirror=m i enter:flip; Scale=s c enter:aspect_ratio; Trim=t r enter:content_cut; Extend=e x enter:unfold_more; Offset=o enter:filter_none; Fillet=f enter:rounded_corner; Stretch=s enter:open_in_full; Array=a r enter:apps; Explode=x enter:grain; Delete=delete:delete
+# VIEW
+See all=z enter e enter:fit_screen; Layers=l a enter:layers; Ortho=f8:border_inner; Snap=f3:my_location; Polar=f10:explore; Grid=f7:grid_4x4; Properties=ctrl+1:tune; Clean screen=ctrl+0:fullscreen; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Print=ctrl+p:print
+
+= revit | Revit | revit.exe | revit, autodesk revit | 6
+# BUILD
+Wall=w a:view_agenda; Door=d r:door_front; Window=w n:window; Column=c l:view_column; Floor=s b:layers; Component=c m:chair; Room=r m:meeting_room; Room tag=r t:label; Grid=g r:grid_4x4; Level=l l:horizontal_rule; Model line=l i:show_chart; Plane=r p:line_style; Group=g p:folder; Ungroup=u g:folder_open; Similar=c s:content_copy; Properties=p p:tune
+# CHANGE
+Select=m d:near_me; Align=a l:align_horizontal_left; Move=m v:open_with; Copy=c o:content_copy; Rotate=r o:rotate_right; Mirror=m m:flip; Mirror, draw=d m:flip; Trim=t r:content_cut; Split=s l:call_split; Offset=o f:filter_none; Array=a r:apps; Scale=r e:aspect_ratio; Pin=p n:push_pin; Unpin=u p:link_off; Match type=m a:format_paint; Delete=d e:delete
+# VIEW
+Dimension=d i:straighten; Text=t x:title; Detail line=d l:line_style; Tag=t g:label; Visibility=v g:visibility; Thin lines=t l:line_weight; Fit=z f:fit_screen; Zoom area=z r:zoom_in; Wireframe=w f:grid_4x4; Hidden line=h l:crop_square; Shaded=s d:brightness_1; Hide for now=h h:visibility_off; Only this=h i:filter_center_focus; Show again=h r:visibility; Hidden ones=r h:lightbulb; Render=r r:photo_camera; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= freecad | FreeCAD | freecad.exe | freecad | 1
+# VIEW
+Tilted=0:view_in_ar; Front=1:looks_one; Top=2:vertical_align_top; Right=3:looks_3; Back=4:looks_4; Bottom=5:vertical_align_bottom; Left=6:looks_6; Fit=v f:fit_screen; Fit choice=v s:center_focus_strong; Show / hide=space:visibility; Compute=ctrl+r:sync; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Delete=delete:delete
+
+= orca | Slicer | orca-slicer.exe, bambu-studio.exe, prusa-slicer.exe | orcaslicer, orca slicer, bambu studio, prusaslicer | 4
+# PRINT
+Slice=ctrl+r:layers; Export file=ctrl+g:file_download; Print=ctrl+shift+g:print; Import=ctrl+i:file_open; Arrange=a:apps; Move=m:open_with; Rotate=r:rotate_right; Scale=s:aspect_ratio; On its face=f:vertical_align_bottom; Cut=c:content_cut; Supports=l:foundation; Delete=delete:delete; Copy=ctrl+c:content_copy; Paste=ctrl+v:content_paste; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= cura | Cura | ultimaker-cura.exe, cura.exe | ultimaker cura, cura | 6
+# PRINT
+Slice=ctrl+p:layers; Move=t:open_with; Scale=s:aspect_ratio; Rotate=r:rotate_right; Mirror=m:flip; Own settings=p:tune; No support here=e:block; Multiply=ctrl+m:content_copy; Arrange=ctrl+r:apps; Export=ctrl+e:file_download; Open=ctrl+o:folder_open; Delete=delete:delete; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= audacity | Audacity | audacity.exe | audacity | 6
+# SOUND
+Play=space:play_arrow; Record=r:fiber_manual_record; New track rec=shift+r:add; Pause=p:pause; To start=home:first_page; To end=end:last_page; Split=ctrl+i:call_split; Trim=ctrl+t:content_cut; Silence=ctrl+l:volume_off; Cut=ctrl+x:content_cut; Delete=ctrl+k:delete; Duplicate=ctrl+d:content_copy; Join=ctrl+j:join_full; Label=ctrl+m:label; Same effect=ctrl+r:replay; Zoom in=ctrl+1:zoom_in; Zoom out=ctrl+3:zoom_out; See all=ctrl+f:fit_screen; Import=ctrl+shift+i:file_open; Export=ctrl+shift+e:rocket_launch; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= flstudio | FL Studio | fl64.exe, fl.exe | fl studio | 2
+# PLAY
+Play=space:play_arrow; Record=r:fiber_manual_record; Song / pattern=l:swap_horiz; Metronome=ctrl+m:timer; Count in=ctrl+p:timer_3; Typing keys=ctrl+t:piano; Save=ctrl+s:save; New version=ctrl+n:save_as; Export WAV=ctrl+r:rocket_launch; Export MP3=ctrl+shift+r:rocket_launch; Undo=ctrl+z:undo; Undo more=ctrl+alt+z:history
+# WINDOWS
+Playlist=f5:view_stream; Channels=f6:view_list; Piano roll=f7:piano; Browser=alt+f8:folder; Mixer=f9:equalizer; Add plugin=f8:extension; New pattern=f4:add; MIDI=f10:settings; Close all=f12:close
+# TOOLS
+Draw=p:edit; Paint=b:brush; Delete=d:delete; Mute=t:volume_off; Slip=s:swap_horiz; Slice=c:content_cut; Select=e:highlight_alt; Zoom=z:zoom_in; Play tool=y:play_circle; Quantize=ctrl+q:grid_4x4
+
+= ableton | Ableton Live | ableton live 12 suite.exe, ableton live 12 standard.exe, ableton live 12 intro.exe, ableton live 12 lite.exe, ableton live 12 trial.exe, ableton live 11 suite.exe, ableton live 11 standard.exe, ableton live 11 intro.exe, ableton live 11 lite.exe | ableton live | 0
+# LIVE
+Play=space:play_arrow; Record=f9:fiber_manual_record; Session / song=tab:swap_horiz; Clip / device=shift+tab:view_sidebar; Metronome=o:timer; Draw=b:edit; Loop=ctrl+l:repeat; Split=ctrl+e:call_split; Join=ctrl+j:join_full; Duplicate=ctrl+d:content_copy; Quantize=ctrl+u:grid_4x4; Group=ctrl+g:folder; Audio track=ctrl+t:graphic_eq; MIDI track=ctrl+shift+t:piano; Return track=ctrl+alt+t:keyboard_return; Automation=a:show_chart; MIDI map=ctrl+m:tune; Key map=ctrl+k:keyboard; Browser=ctrl+alt+b:folder; Zoom to it=z:zoom_in; Zoom back=x:zoom_out; Export=ctrl+shift+r:rocket_launch; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= reaper | REAPER | reaper.exe | reaper | 1
+# PLAY
+Play=space:play_arrow; Record=ctrl+r:fiber_manual_record; Split=s:call_split; New track=ctrl+t:add; Insert file=insert:file_open; Item settings=f2:tune; Loop=r:repeat; Snap=alt+s:grid_4x4; Marker=m:bookmark; Region=shift+r:bookmarks; Group=g:folder; Mixer=ctrl+m:equalizer; Actions=shift+slash:terminal; Render=ctrl+alt+r:rocket_launch; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+shift+z:redo
+
+= vlc | VLC | vlc.exe | vlc media player, vlc | 2
+# PLAY
+Play=space:play_arrow; Stop=s:stop; Next=n:skip_next; Previous=p:skip_previous; Full screen=f:fullscreen; Mute=m:volume_off; Louder=ctrl+up:volume_up; Quieter=ctrl+down:volume_down; On 10 s=alt+right:forward_10; Back 10 s=alt+left:replay_10; On 1 min=ctrl+right:fast_forward; Back 1 min=ctrl+left:fast_rewind; Faster=]:speed; Slower=[:slow_motion_video; Normal speed=plus:play_circle; Subtitles=v:subtitles; Sound track=b:audiotrack; Shape=a:aspect_ratio; Snapshot=shift+s:photo_camera; Loop=l:repeat; Shuffle=r:shuffle; Frame=e:chevron_right; Playlist=ctrl+l:playlist_play; Open=ctrl+o:folder_open; Time=t:schedule
+
+= mpc | MPC-HC | mpc-hc64.exe, mpc-hc.exe, mpc-be64.exe | mpc-hc, media player classic, mpc-be | 6
+# PLAY
+Play=space:play_arrow; Next=pagedown:skip_next; Previous=pageup:skip_previous; Full screen=f11:fullscreen; Mute=ctrl+m:volume_off; Louder=up:volume_up; Quieter=down:volume_down; Subtitles=w:subtitles; Sound track=a:audiotrack; Playlist=ctrl+7:playlist_play; Open=ctrl+o:folder_open
+
+= steam | Steam | steam.exe, steamwebhelper.exe | steam | 6 | g
+# IN A GAME
+Overlay=shift+tab:layers; Screenshot=f12:screenshot; Save clip=ctrl+f11:videocam; Clip marker=ctrl+f12:bookmark
+
+= nvidia | NVIDIA App | nvidia app.exe | nvidia app, geforce experience | 4 | g
+# IN A GAME
+Overlay=alt+z:layers; Save last min=alt+f10:replay; Record=alt+f9:fiber_manual_record; Screenshot=alt+f1:screenshot; Instant replay=alt+shift+f10:history; Live numbers=alt+r:speed; Filters=alt+f3:palette; Photo mode=alt+f2:photo_camera
+
+= teams | Teams | ms-teams.exe, teams.exe | microsoft teams | 7
+# MEETING
+Mute=ctrl+shift+m:mic_off; Camera=ctrl+shift+o:videocam; Hand up=ctrl+shift+k:back_hand; Share=ctrl+shift+e:present_to_all; Leave=ctrl+shift+h:call_end; Take call=ctrl+shift+s:call; Take video=ctrl+shift+a:video_call; Decline=ctrl+shift+d:phone_disabled
+# MOVE AROUND
+Search=ctrl+e:search; New chat=ctrl+n:edit; Activity=ctrl+1:notifications; Chat=ctrl+2:chat; Teams=ctrl+3:group; Calendar=ctrl+4:calendar_month; Calls=ctrl+5:call; Settings=ctrl+comma:settings; Zoom in=ctrl+plus:zoom_in; Zoom out=ctrl+minus:zoom_out
+
+= zoom | Zoom | zoom.exe | zoom workplace, zoom | 6
+# MEETING
+Mute=alt+a:mic_off; Camera=alt+v:videocam; Share=alt+s:present_to_all; Pause share=alt+t:pause; Hand up=alt+y:back_hand; Chat=alt+h:chat; People=alt+u:group; Record=alt+r:fiber_manual_record; Pause record=alt+p:pause; Cloud record=alt+c:cloud; Mute all=alt+m:volume_off; One speaker=alt+f1:person; Everyone=alt+f2:grid_view; Full screen=alt+f:fullscreen; Other camera=alt+n:cameraswitch; Invite=alt+i:person_add; Leave=alt+q:call_end
+
+= slack | Slack | slack.exe | slack | 7
+# MOVE AROUND
+Quick switch=ctrl+k:search; Search=ctrl+f:manage_search; New message=ctrl+n:edit; Unread=ctrl+shift+a:mark_chat_unread; Threads=ctrl+shift+t:forum; Messages=ctrl+shift+k:chat; Activity=ctrl+shift+m:notifications; Next unread=shift+alt+down:arrow_downward; Unread before=shift+alt+up:arrow_upward; Read all=shift+esc:done_all; Upload=ctrl+u:upload_file; Status=ctrl+shift+y:mood; Huddle=ctrl+shift+h:headset_mic; Mute=ctrl+shift+space:mic_off; Settings=ctrl+comma:settings
+
+= whatsapp | WhatsApp | whatsapp.exe, whatsapp.root.exe | whatsapp | 4
+# CHAT
+New chat=ctrl+n:edit; Search=ctrl+f:search; Next chat=ctrl+tab:arrow_downward; Chat before=ctrl+shift+tab:arrow_upward; Emoji=win+period:emoji_emotions; Send=enter:send; New line=shift+enter:keyboard_return; Paste=ctrl+v:content_paste; Select all=ctrl+a:select_all; Close=esc:close
+
+= telegram | Telegram | telegram.exe | telegram | 6
+# CHAT
+Search=ctrl+f:search; Next chat=alt+down:arrow_downward; Chat before=alt+up:arrow_upward; Saved=ctrl+0:bookmark; Answer=ctrl+up:reply; Next folder=ctrl+shift+down:folder; Folder before=ctrl+shift+up:folder_open; Attach=ctrl+o:attach_file; Lock=ctrl+l:lock; Send=enter:send; Bold=ctrl+b:format_bold; Italic=ctrl+i:format_italic; Close chat=esc:close; Close=ctrl+w:close_fullscreen
+
+= word | Word | winword.exe | word, microsoft word | 6
+# TEXT
+Bold=ctrl+b:format_bold; Italic=ctrl+i:format_italic; Underline=ctrl+u:format_underlined; Bigger=ctrl+shift+period:text_increase; Smaller=ctrl+shift+comma:text_decrease; Change case=shift+f3:text_fields; Plain=ctrl+space:format_clear; Copy look=ctrl+shift+c:format_paint; Paste look=ctrl+shift+v:format_color_fill; Left=ctrl+l:format_align_left; Middle=ctrl+e:format_align_center; Right=ctrl+r:format_align_right; Both sides=ctrl+j:format_align_justify; Heading 1=ctrl+alt+1:looks_one; Heading 2=ctrl+alt+2:looks_two; Heading 3=ctrl+alt+3:looks_3; Normal=ctrl+shift+n:notes; Bullets=ctrl+shift+l:format_list_bulleted
+# DOCUMENT
+Save=ctrl+s:save; Save as=f12:save_as; Print=ctrl+p:print; Find=ctrl+f:search; Replace=ctrl+h:find_replace; New page=ctrl+enter:note_add; Comment=ctrl+alt+m:comment; Track changes=ctrl+shift+e:history; Spelling=f7:spellcheck; Word count=ctrl+shift+g:tag; Link=ctrl+k:link; Line 1=ctrl+1:density_small; Line 1.5=ctrl+5:density_medium; Line 2=ctrl+2:density_large; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Dictate=alt+grave:mic
+
+= excel | Excel | excel.exe | excel, microsoft excel | 4
+# CELLS
+Sum=alt+plus:functions; Filter=ctrl+shift+l:filter_alt; Table=ctrl+t:table_chart; Edit cell=f2:edit; Fix cell=f4:lock; Flash fill=ctrl+e:auto_fix_high; Fill down=ctrl+d:arrow_downward; Fill right=ctrl+r:arrow_forward; Add=ctrl+shift+plus:add; Remove=ctrl+minus:remove; Format=ctrl+1:tune; Money=ctrl+shift+4:attach_money; Percent=ctrl+shift+5:percent; Today=ctrl+semicolon:today; Time=ctrl+shift+semicolon:schedule; Bold=ctrl+b:format_bold; Hide row=ctrl+9:visibility_off; Hide column=ctrl+0:visibility_off
+# SHEET
+New sheet=shift+f11:add; Next sheet=ctrl+pagedown:chevron_right; Sheet before=ctrl+pageup:chevron_left; Chart=alt+f1:bar_chart; Whole column=ctrl+space:view_column; Whole row=shift+space:view_stream; Go to=ctrl+g:my_location; Names=ctrl+f3:label; Formulas=ctrl+grave:functions; Calculate=f9:calculate; First cell=ctrl+home:first_page; Last cell=ctrl+end:last_page; Find=ctrl+f:search; Replace=ctrl+h:find_replace; Save=ctrl+s:save; Print=ctrl+p:print; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= powerpoint | PowerPoint | powerpnt.exe | powerpoint, microsoft powerpoint | 2
+# SHOW
+Start=f5:play_arrow; From here=shift+f5:play_circle; Speaker view=alt+f5:co_present; Next=pagedown:chevron_right; Back=pageup:chevron_left; Black=b:dark_mode; White=w:light_mode; Laser=ctrl+l:flare; Pen=ctrl+p:edit; Arrow=ctrl+a:near_me; Wipe pen=e:auto_fix_normal; End=esc:stop
+# SLIDES
+New slide=ctrl+m:add; Duplicate=ctrl+d:content_copy; Group=ctrl+g:folder; Ungroup=ctrl+shift+g:folder_open; To front=ctrl+shift+]:flip_to_front; To back=ctrl+shift+[:flip_to_back; Copy look=ctrl+shift+c:format_paint; Paste look=ctrl+shift+v:format_color_fill; Link=ctrl+k:link; Guides=alt+f9:straighten; Bold=ctrl+b:format_bold; Save=ctrl+s:save; Undo=ctrl+z:undo; Redo=ctrl+y:redo
+
+= outlook | Outlook | outlook.exe, olk.exe | outlook | 6
+# MAIL
+New=ctrl+n:edit; Answer=ctrl+r:reply; Answer all=ctrl+shift+r:reply_all; Forward=ctrl+f:forward; Send=ctrl+enter:send; Delete=ctrl+d:delete; Archive=backspace:archive; Read=ctrl+q:drafts; Unread=ctrl+u:mark_email_unread; Flag=insert:flag; Search=ctrl+e:search; Get mail=f9:sync; Mail=ctrl+1:email; Calendar=ctrl+2:calendar_month; Contacts=ctrl+3:contacts; Tasks=ctrl+4:task_alt; New date=ctrl+shift+a:event; New meeting=ctrl+shift+q:groups
+
+= notion | Notion | notion.exe | notion | 0
+# PAGE
+Search=ctrl+p:search; New page=ctrl+n:add; New tab=ctrl+t:tab; Side bar=ctrl+backslash:view_sidebar; Dark=ctrl+shift+l:dark_mode; Back=ctrl+[:arrow_back; Forward=ctrl+]:arrow_forward; Up a level=ctrl+shift+u:arrow_upward; Comment=ctrl+shift+m:comment; Link=ctrl+k:link
+# BLOCKS
+Text=ctrl+shift+0:notes; Heading 1=ctrl+shift+1:looks_one; Heading 2=ctrl+shift+2:looks_two; Heading 3=ctrl+shift+3:looks_3; To-do=ctrl+shift+4:check_box; Bullets=ctrl+shift+5:format_list_bulleted; Numbers=ctrl+shift+6:format_list_numbered; Fold list=ctrl+shift+7:expand_more; Code=ctrl+shift+8:code; Duplicate=ctrl+d:content_copy; Move up=ctrl+shift+up:arrow_upward; Move down=ctrl+shift+down:arrow_downward; Bold=ctrl+b:format_bold; Italic=ctrl+i:format_italic; Undo=ctrl+z:undo
+
+= obsidian | Obsidian | obsidian.exe | obsidian | 7
+# NOTES
+Command=ctrl+p:terminal; Open note=ctrl+o:search; New note=ctrl+n:add; New tab=ctrl+t:tab; Search=ctrl+shift+f:manage_search; Graph=ctrl+g:hub; Read / edit=ctrl+e:menu_book; Tick box=ctrl+l:check_box; Link=ctrl+k:link; Bold=ctrl+b:format_bold; Italic=ctrl+i:format_italic; Find=ctrl+f:find_in_page; Back=ctrl+alt+left:arrow_back; Forward=ctrl+alt+right:arrow_forward; Close=ctrl+w:close; Reopen=ctrl+shift+t:restore; Settings=ctrl+comma:settings; Undo=ctrl+z:undo
+
+= notepad | Notepad | notepad.exe | notepad | 6
+# TEXT
+New tab=ctrl+n:add; Open=ctrl+o:folder_open; Save=ctrl+s:save; Save as=ctrl+shift+s:save_as; Close tab=ctrl+w:close; Find=ctrl+f:search; Replace=ctrl+h:find_replace; Date=f5:today; Go to line=ctrl+g:tag; Bigger=ctrl+plus:zoom_in; Smaller=ctrl+minus:zoom_out; Copy=ctrl+c:content_copy; Paste=ctrl+v:content_paste; Select all=ctrl+a:select_all; Undo=ctrl+z:undo; Redo=ctrl+y:redo; Print=ctrl+p:print
+
+= explorer | File Explorer | explorer.exe | file explorer | 3
+# FILES
+New window=win+e:open_in_new; New tab=ctrl+t:add; Close tab=ctrl+w:close; New folder=ctrl+shift+n:create_new_folder; Rename=f2:edit; Copy path=ctrl+shift+c:link; Copy=ctrl+c:content_copy; Cut=ctrl+x:content_cut; Paste=ctrl+v:content_paste; Delete=delete:delete; Undo=ctrl+z:undo; Up=alt+up:arrow_upward; Back=alt+left:arrow_back; Forward=alt+right:arrow_forward; Address=alt+d:edit_road; Search=ctrl+f:search; Details=alt+enter:info; Preview=alt+p:preview; Big pictures=ctrl+shift+2:grid_view; Table=ctrl+shift+6:view_list; Select all=ctrl+a:select_all; Refresh=f5:refresh; Full screen=f11:fullscreen
+
+= calculator | Calculator | calculatorapp.exe | calculator, windows calculator | 0
+# NUMBERS
+Clear=esc:close; Clear entry=delete:backspace; Copy=ctrl+c:content_copy; Paste=ctrl+v:content_paste; Result=enter:drag_handle; Standard=alt+1:calculate; Scientific=alt+2:functions; Graph=alt+3:show_chart; Programmer=alt+4:code; Date=alt+5:today; History=ctrl+h:history

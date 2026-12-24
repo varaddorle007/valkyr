@@ -1,4 +1,4 @@
-// Deckhand (PC side) - shared types
+// Valkyr (PC side) - shared types
 #pragma once
 #ifndef UNICODE
 #define UNICODE
@@ -15,9 +15,10 @@
 #include <string>
 #include <vector>
 #include <map>
+#include <atomic>
 #include <functional>
 typedef std::string S; typedef std::wstring W; typedef std::vector<BYTE> Bytes;
-#define APPNAME L"Deckhand"
+#define APPNAME L"Valkyr"
 #ifdef DH_TEST
 #define TAG L"Test"       // so the test build and the real one do not meet
 bool dry(const std::string& what);
@@ -38,7 +39,7 @@ struct J {                                            // small JSON reader
     int i(int d = 0) const { return t == Num || t == Bool ? (int)n : d; }
     static bool parse(const S& in, J& out);
 };
-W exeDir(); W dataFile(const wchar_t* n);              // where Deckhand keeps its few settings
+W exeDir(); W dataFile(const wchar_t* n);              // where Valkyr keeps its few settings
 bool lightThere(); void askAdmin(HWND w, bool on); bool autoStart(); void setAuto(bool on);     // main.cpp
 bool readFile(const W& p, Bytes& b); bool writeFile(const W& p, const void* d, size_t n);
 
@@ -58,14 +59,20 @@ struct Store { BYTE me[16]; std::vector<Phone> phones; void load(); void save();
 
 // ---- worker parts ----
 void sendJson(const S& s); void sendBlob(const S& id, const Bytes& b);
-namespace stats { void start(); void stop(); S read(bool fps); S hello(); extern int gpuTemp, cpuTemp; }
-namespace etw { ULONG start(); void flush(); void stop(); struct Snap { bool live = false; float fps = 0, ft = 0, low1 = 0; }; bool snapshot(const std::vector<DWORD>& pids, Snap& o); }
-namespace audio { void init(); void quit(); S list(); S peaks(); void vol(const S& id, int v); void mute(const S& id, int m); void device(const S& id); W nextOut(); bool micMuted(); S master_(); W exeFor(const S& id); }
+namespace stats { void start(); void stop(); S read(bool fps); S hello(); bool mainGpu(LUID& id); extern int gpuTemp, cpuTemp; }
+namespace etw { ULONG start(); void flush(); void stop(); std::vector<DWORD> live(); struct Snap { bool live = false; float fps = 0, ft = 0, low1 = 0; }; bool snapshot(const std::vector<DWORD>& pids, Snap& o); }
+namespace audio { void init(); void quit(); S list(); S peaks(); int level(); void vol(const S& id, int v); void mute(const S& id, int m); void device(const S& id); W nextOut(); bool micMuted(); S master_(); W exeFor(const S& id); W nice(const W& exe); }
+namespace top { void show(const S& kind, int ms, bool ping, bool internet); S net(); void end(); void clean(); W exe(const S& icon); bool app(const S& icon, bool close, S& err); }      // which programs use the most, and the network (top.cpp)
 namespace media { void start(); void stop(); void cmd(const S& a, double v); void resend(); }
 namespace lights { S list(); bool set(const S& dev, const S& fx, DWORD rgb, int bright, bool save, S& err); }
-namespace act { bool run(const J& a, S& err); void mouse(int dx, int dy); void click(int b, int down); void scroll(int v, int h); void text(const W& w); bool keys(const S& combo, S& err); S apps(); bool icon(const S& id, Bytes& png); }
-bool pngFromIcon(HICON ic, Bytes& out); bool shrinkImage(const Bytes& in, int side, Bytes& jpg);
+#define DH_SAYS "The user typed this on their phone (Valkyr) as the next message:"
+namespace agents { bool pending(); bool prompt(const S& kind, const S& id, const S& s, bool& now, bool& later, S& err); bool mine(const S& kind); bool idle(const S& kind, const S& id); DWORD pidOf(const S& kind, const S& id); bool front(const S& kind, const S& id); void show(bool on, const S& sel); bool visible(); void end(); S poll(bool& more); }                    // what the AI agents are doing (agents.cpp)
+namespace hooks { void start(); void stop(); S state(); bool set(bool on, S& err); bool on(); void repair(); void answer(const J& m); bool send(const S& agent, const S& id, const S& text, bool& now, S& err); bool waiting(const S& agent, const S& id); bool asking(const S& agent, const S& id); S queued(const S& agent, const S& id); }
+namespace voice { void show(bool on); void picture(const S& id); bool act(const S& v, S& err); bool keep(bool on, S& err); }     // Voicemod (voice.cpp)
+int hookRun(const W& agent); int termRun();
+namespace term { int state(DWORD pid, bool deep, S& q, uint64_t& still); void watch(DWORD pid, const S& id); void type(DWORD pid, const S& text, const S& key, bool go, const S& id); DWORD seen(const S& id); void rest(); }     // the terminal of an agent (term.cpp)
+namespace act { bool toFront(HWND w); bool run(const J& a, S& err); void mouse(int dx, int dy); void click(int b, int down); void scroll(int v, int h); void text(const W& w); bool keys(const S& combo, S& err); S apps(); bool icon(const S& id, Bytes& png); bool known(const S& key); int front(const S& exes); bool shortcut(const J& a, S& err); S owned(const S& app); }      // actions.cpp, appkeys.cpp
+bool pngFromIcon(HICON ic, Bytes& out); bool shrinkImage(const Bytes& in, int side, Bytes& out, bool png = false);
 int worker(const W& args); int screen(const W& args); int window(const W& args); int pairAsk(const W& args);
 // the encrypted connection to the phone (worker.cpp). mode 0 = control, 1 = pairing, 2 = screen
-#include <atomic>
 extern std::atomic<bool> linkDown; int linkTo(const W& ip, int port, const S& phone, BYTE mode, Store& st); void linkEnd(); void frame(const Bytes& b); bool recvFrame(Bytes& out);

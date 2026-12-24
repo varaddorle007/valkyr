@@ -26,6 +26,7 @@ final class G {
     static void glow(float x, float y, float rad, int col) { reset(-1); p.setShader(new RadialGradient(x, y, Math.max(1, rad), new int[]{col, al(col, .35f), al(col, 0)}, new float[]{0, .45f, 1}, Shader.TileMode.CLAMP)); c.drawCircle(x, y, rad, p); }
     static void path(Path t, int col) { reset(col); c.drawPath(t, p); } static void path(Path t, int a, int b, float y0, float y1) { reset(-1); p.setShader(new LinearGradient(0, y0, 0, y1, a, b, Shader.TileMode.CLAMP)); c.drawPath(t, p); }
     static void outline(Path t, float sw, int col) { reset(col); p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(sw); p.setStrokeJoin(Paint.Join.ROUND); p.setStrokeCap(Paint.Cap.ROUND); c.drawPath(t, p); }
+    static void shade(Path t, Shader s, float a) { bm.reset(); bm.setFlags(3); bm.setAlpha((int) (a * 255)); bm.setShader(s); c.drawPath(t, bm); }
     static void shade(Path t, Shader s) { reset(-1); p.setShader(s); c.drawPath(t, p); }
     static Path cut(float x, float y, float w, float h, float k) { Path t = new Path(); t.moveTo(x + k, y); t.lineTo(x + w - k, y); t.lineTo(x + w, y + k); t.lineTo(x + w, y + h - k); t.lineTo(x + w - k, y + h); t.lineTo(x + k, y + h); t.lineTo(x, y + h - k); t.lineTo(x, y + k); t.close(); return t; }
 
@@ -41,6 +42,13 @@ final class G {
     static List<String> wrap(String t, float size, Typeface f, float w) { List<String> o = new ArrayList<>(); for (String para : t.split("\n")) { String l = ""; for (String s : para.split(" ")) { String n = l.isEmpty() ? s : l + " " + s; if (!l.isEmpty() && tw(n, size, f) > w) { o.add(l); l = s; } else l = n; } o.add(l); } return o; }
     static float para(String t, float x, float y, float size, int col, int align, Typeface f, float w) { for (String l : wrap(t, size, f, w)) { text(l, x, y, size, col, align, f); y += size * 1.42f; } return y; }
 
+    static final String NAME = "VALKYR";
+    /** The logo: three pairs of ground blades, the innermost one glows in the colour of the panel. The numbers are the same as in logo/make_logo.py. */
+    private static final float[][] BO = {{7, 13, 50, 86, 50, 77.5f, 18.2f, 21}, {24.5f, 13, 50, 58, 50, 51.5f, 31.2f, 18.6f}, {38, 13, 50, 34, 50, 29, 41.6f, 14.8f}}, BI = {{7, 13, 27.5f, 23.5f, 50, 63.5f, 50, 77.5f, 18.2f, 21}, {24.5f, 13, 36, 19, 50, 43.5f, 50, 51.5f, 31.2f, 18.6f}, {38, 13, 46.2f, 17.2f, 50, 23.8f, 50, 29, 41.6f, 14.8f}};
+    static void logo(float cx, float cy, float sz) {
+        float k = sz / 86, x0 = cx - 50 * k, y0 = cy - 49.5f * k; glow(cx, y0 + 24 * k, 34 * k, al(accent, .6f)); for (int n = 0; n < 3; n++) { boolean hot = n == 2; Path a = new Path(), b = new Path(); for (int m = 0; m < 2; m++) { facet(a, BI[n], m == 1, x0, y0, k); facet(b, BO[n], m == 1, x0, y0, k); } float t = y0 + 13 * k, e = y0 + BO[n][3] * k; path(a, hot ? mix(accent, 0xFFFFFFFF, .36f) : 0xFFFCFDFF, hot ? accent : 0xFFA8B4C4, t, e); path(b, hot ? mix(accent, 0xFF000000, .08f) : 0xFFB0BBCA, hot ? mix(accent, 0xFF000000, .4f) : 0xFF545F6F, t, e); }
+    }
+    private static void facet(Path p, float[] q, boolean right, float x, float y, float k) { for (int i = 0; i < q.length; i += 2) { float u = x + (right ? 100 - q[i] : q[i]) * k, v = y + q[i + 1] * k; if (i == 0) p.moveTo(u, v); else p.lineTo(u, v); } p.close(); }
     static void icon(String n, float x, float y, float sz, int col) { Drawable d = icons.get(n); if (d == null) { int id = ctx.getResources().getIdentifier("i_" + n, "drawable", ctx.getPackageName()); if (id == 0) return; d = ctx.getDrawable(id).mutate(); icons.put(n, d); } d.setTint(col); d.setBounds((int) (x - sz / 2), (int) (y - sz / 2), (int) (x + sz / 2), (int) (y + sz / 2)); d.draw(c); }
     static void image(Bitmap b, float x, float y, float w, float h, float rad, float a) { if (b == null) return; bm.reset(); bm.setFlags(3); bm.setAlpha((int) (a * 255)); r.set(x, y, x + w, y + h); if (rad <= 0) { c.drawBitmap(b, null, r, bm); return; } BitmapShader s = new BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP); float k = Math.max(w / b.getWidth(), h / b.getHeight()); Matrix m = new Matrix(); m.setScale(k, k); m.postTranslate(x + (w - b.getWidth() * k) / 2, y + (h - b.getHeight() * k) / 2); s.setLocalMatrix(m); bm.setShader(s); c.drawRoundRect(r, rad, rad, bm); }
 
