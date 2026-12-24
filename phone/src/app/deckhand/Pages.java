@@ -5,7 +5,7 @@ import android.graphics.*; import android.os.*; import org.json.*; import java.t
 final class Pages {
     final Panel p; final Handler h = new Handler(Looper.getMainLooper()); boolean edit; private int seq = 1000, back = -1; private final Map<Integer, String> sent = new HashMap<>(); private final Map<String, Long> bad = new HashMap<>(), good = new HashMap<>(); static final Map<JSONObject, Long> TIMER = new IdentityHashMap<>(); private String carry; private float carryX, carryY; private final Map<String, float[]> hold = new HashMap<>(); private long volSent;
     Pages(Panel p) { this.p = p; }
-    void draw(int t) { if (t == 0) deck(); else if (t == 1) stats(); else if (t == 2) mixer(); else if (t == 3) lights(); else if (t == 4) pad(); else if (t == Agents.TAB) p.ag.draw(); else p.ck.page(); }
+    void draw(int t) { if (t == 0) deck(); else if (t == 1) stats(); else if (t == 2) mixer(); else if (t == 3) lights(); else if (t == 4) pad(); else if (t == Agents.TAB) p.ag.draw(); else if (t == Game.TAB) p.gm.draw(); else p.ck.page(); }
 
     // ================= DECK =================
     int[] grid() { String[] g = p.st.str("grid", "5x3").split("x"); return new int[]{Integer.parseInt(g[0]), Integer.parseInt(g[1])}; }

@@ -25,6 +25,7 @@ bool dry(const std::string& what);
 #else
 #define TAG L""
 #endif
+#define GAMEWND L"ValkyrGame" TAG                      // the window of gaming mode, there as long as it runs
 #define PORT_TCP 47815
 #define PORT_UDP 47816
 
@@ -44,6 +45,7 @@ bool lightThere(); void askAdmin(HWND w, bool on, bool quiet = false); bool auto
 #define NOTASKED 0xFFFFFFFE                            // the owner did not say yes to Windows
 W progDir(); W userSid(); DWORD elevate(HWND w, const W& args, DWORD ms); int makeTask(const wchar_t* name, const W& exe, const W& sid, const wchar_t* about, const wchar_t* many, const wchar_t* limit); void dropTask(const wchar_t* name);
 namespace second { bool possible(); bool installed(); int state(); W name(bool* attached); bool on(int w, int h, int hz, const std::function<bool()>& stop, S& err); int hz(); bool old(); int renew(); int update(HWND w, const std::function<void(int)>& now); void off(bool said); int setup(HWND w, const std::function<void(int)>& now); int drop(HWND w); const char* why(int e); int install(const W& a); int remove(); }      // the phone as a second monitor (second.cpp)
+namespace hr { int run(HINSTANCE inst, const wchar_t* cmd); void takeOver(); std::vector<W> savedGames(bool& stay); } void gameStart(const W& args); void openWindow();      // gaming mode (the folder game)
 bool viaWindow(UINT msg, int secs, const std::function<void(int)>& now, int& res);      // Valkyr's window asks Windows for a permission (lights.cpp)
 bool readFile(const W& p, Bytes& b); bool writeFile(const W& p, const void* d, size_t n);
 
@@ -63,7 +65,7 @@ struct Store { BYTE me[16]; std::vector<Phone> phones; void load(); void save();
 
 // ---- worker parts ----
 void sendJson(const S& s); void sendBlob(const S& id, const Bytes& b);
-namespace stats { void start(); void stop(); S read(bool fps); S hello(); bool mainGpu(LUID& id); extern int gpuTemp, cpuTemp; }
+namespace stats { void start(); void rest(); void stop(); S read(bool fps); S hello(); bool mainGpu(LUID& id); extern int gpuTemp, cpuTemp; }
 namespace etw { ULONG start(); void flush(); void stop(); std::vector<DWORD> live(); struct Snap { bool live = false; float fps = 0, ft = 0, low1 = 0; }; bool snapshot(const std::vector<DWORD>& pids, Snap& o); }
 namespace audio { void init(); void quit(); S list(); S peaks(); int level(); void vol(const S& id, int v); void mute(const S& id, int m); void device(const S& id); W nextOut(); bool micMuted(); S master_(); W exeFor(const S& id); W nice(const W& exe); }
 namespace top { void show(const S& kind, int ms, bool ping, bool internet); S net(); void end(); void clean(); W exe(const S& icon); bool app(const S& icon, bool close, S& err); }      // which programs use the most, and the network (top.cpp)

@@ -4,7 +4,7 @@ import android.app.*; import android.content.*; import android.net.Uri; import a
 /** All settings, sorted into a few pages with a list on the left. */
 final class Settings extends Sheet {
     static final int[] COL = {0xFFFF5A36, 0xFFFFA31A, 0xFF2FCB6B, 0xFF16C5C9, 0xFF3D8BFF, 0xFF9B6BFF, 0xFFFF4F9A, 0xFFE8ECF2}; static final int[] BODY = {0, 0x4A1F3F6B, 0x4A5A1C22, 0x4A1D4A36, 0x4A4A2C6B, 0x4A6B4A1C, 0x80000000}; private static final int[] BODYS = {0xFF4B5461, 0xFF35506F, 0xFF66363C, 0xFF36584B, 0xFF57427A, 0xFF6F5936, 0xFF20242A};
-    private static final String[][] TOC = {{"desktop_windows", "PC"}, {"palette", "Look"}, {"grid_view", "Keys"}, {"light_mode", "Screen"}, {"speed", "Stats"}, {"mouse", "Touchpad"}, {"shield", "Privacy"}, {"info", "About"}}; private static int at; private Store s; private float X, W; static final String VER = "1.4";
+    private static final String[][] TOC = {{"desktop_windows", "PC"}, {"palette", "Look"}, {"grid_view", "Keys"}, {"light_mode", "Screen"}, {"speed", "Stats"}, {"mouse", "Touchpad"}, {"shield", "Privacy"}, {"info", "About"}}; private static int at; private Store s; private float X, W; static final String VER = "1.5";
     Settings() { title = "Settings"; w = 1700; h = 1000; } Settings(int i) { this(); at = i; }
     void body(float x, float y, float w, float h) {
         s = p.st; float rw = Math.min(330, w * .24f), rh = Math.min(100, (h + 10) / TOC.length); for (int i = 0; i < TOC.length; i++) { int j = i; boolean on = i == at; float ry = y - 14 + i * rh, k = p.press("toc" + i); if (on || k > 0) G.grad(x - 12, ry, rw, rh - 12, 16, G.mix(0xFF1D232B, G.accent, on ? .34f : k * .3f), G.mix(0xFF1D232B, G.accent, on ? .18f : k * .2f)); if (on) G.fill(x - 12, ry + 18, 7, rh - 48, 3, G.accent); G.icon(TOC[i][0], x + 38, ry + rh / 2 - 6, 46, on ? 0xFFFFFFFF : G.DIM); G.text(TOC[i][1], x + 84, ry + rh / 2 - 6, 37, on ? G.TXT : G.DIM, -1, on ? G.bold : G.reg); p.zone(x - 12, ry, rw, rh, "toc" + i, () -> { at = j; p.kick(200); }); }
@@ -48,7 +48,8 @@ final class Settings extends Sheet {
     }
     private void stats(float y) {
         head("WARN ME WHEN CPU OR GPU GETS HOT", y); int[] v = {0, 85, 90, 95}; y = pick("hot", new String[]{"Off", "85 \u00B0C", "90 \u00B0C", "95 \u00B0C"}, find(v, s.num("hot", 0)), y + 44, i -> { s.num("hot", v[i], true); }) + 20; y = G.para("The phone vibrates and says so when it stays that hot for ten seconds.", X, y + 14, 28, G.DIM, -1, G.reg, W) + 22;
-        y = row("Measure the internet latency", "One tiny echo every 2 seconds to 1.1.1.1 or 8.8.8.8, only while you look at it", y, "inet", true); y += 6; two(y, "bar_chart", "Biggest programs", () -> { p.closeSheet(); Usage u = new Usage(0); u.list = true; p.open(u); }, "restart_alt", "Reset highest", () -> { p.d.resetRange(); p.say("Lowest and highest start again", false); });
+        y = row("Measure the internet latency", "One tiny echo every 2 seconds to 1.1.1.1 or 8.8.8.8, only while you look at it", y, "inet", true); y += 6; two(y, "bar_chart", "Biggest programs", () -> { p.closeSheet(); Usage u = new Usage(0); u.list = true; p.open(u); }, "restart_alt", "Reset highest", () -> { p.d.resetRange(); p.say("Lowest and highest start again", false); }); y += 122;
+        head("GAMING MODE", y); y += 40; y = row("The logo turns it on at once", "Off: the logo only opens the page", y, "gameon", true); row("Gaming look while it is on", null, y, "gamelook", true);
     }
     private void pad(float y) {
         head("SPEED", y); G.text(s.num("speed", 100) + "%", X + W, y + 16, 40, G.TXT, 1, G.cond); p.pg.hslide(X + 34, y + 96, W - 68, (s.num("speed", 100) - 40) / 200f, "spd", (v, f) -> s.num("speed", Math.round((40 + v * 200) / 5) * 5, true)); y += 176;

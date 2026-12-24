@@ -83,6 +83,7 @@ void stats::start() {
     for (auto x : { "NVIDIA GeForce ", " Laptop GPU", "NVIDIA ", "(TM)" }) cut(gpuName, x);
     FILETIME a, b, c; GetSystemTimes(&a, &b, &c); pIdle = u64(a); pKern = u64(b); pUser = u64(c);
 }
+void stats::rest() { if (etwOn) etw::stop(); etwOn = false; }          // gaming mode measures now
 void stats::stop() { if (etwOn) etw::stop(); etwOn = false; nvClose(); if (q) PdhCloseQuery(q); q = 0; }
 S stats::hello() { MEMORYSTATUSEX m = { sizeof m }; GlobalMemoryStatusEx(&m); DEVMODEW dm = {}; dm.dmSize = sizeof dm; EnumDisplaySettingsW(0, ENUM_CURRENT_SETTINGS, &dm);
     return "\"pc\":" + jstr(pcName) + ",\"cpu\":" + jstr(cpuName) + ",\"gpu\":" + jstr(gpuName) + fmt(",\"ram\":%llu,\"hz\":%lu", m.ullTotalPhys >> 20, dm.dmDisplayFrequency); }

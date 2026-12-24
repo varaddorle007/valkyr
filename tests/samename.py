@@ -1,7 +1,7 @@
 # Types with the same name in two files of the PC program: the linker may mix them up. Prints nothing when all is well. python tests/samename.py
 import re,glob,collections
 d=collections.defaultdict(list)
-for f in sorted(glob.glob('pc/src/*.cpp')+glob.glob('pc/src/*.h')):
+for f in sorted(glob.glob('pc/src/*.cpp')+glob.glob('pc/src/*.h')+glob.glob('pc/src/game/*.cpp')+glob.glob('pc/src/game/*.h')):
     if f.endswith(('dhlight.cpp','dhscreen.cpp')): continue
     s=open(f,encoding='utf8').read()
     depth=0; anon=[]; i=0; ns=[]

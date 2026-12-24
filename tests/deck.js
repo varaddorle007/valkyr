@@ -45,6 +45,6 @@ const key=(pg,rc)=>p.pages[pg].k[Math.floor(rc/10)+','+rc%10];
   await go('click:150,364');await s('704,146','hot',90);await s('914,240','inet',false);await s('914,306','agfin',false);await go('click:150,422|drag:496,132,624,132');P.check('phone: speed',p.set.speed>=110&&p.set.speed<=170,p.set.speed+'');await go('shot:dc|click:150,480');await s('914,132','lyrics',false);
  }
  if(!part||part=='f'){ // the phone changes something, goes away and comes back
-  await go('click:285,48|wait:200');p.pages[0].k['0,0'].t='From phone';o.l.send({t:'deck',k:'all',n:99999,ver:'1.4',page:0,pages:p.pages,set:p.set,faces:[],devs:[],max:60,wide:180});await go('wait:200|shot:dd');p.on=true;o.closing();await go('close|wait:400');P.check('closing the window tells the phone',p.on===false);
+  await go('click:285,48|wait:200');p.pages[0].k['0,0'].t='From phone';o.l.send({t:'deck',k:'all',n:99999,ver:'1.5',page:0,pages:p.pages,set:p.set,faces:[],devs:[],max:60,wide:180});await go('wait:200|shot:dd');p.on=true;o.closing();await go('close|wait:400');P.check('closing the window tells the phone',p.on===false);
  }
  o.end();})();

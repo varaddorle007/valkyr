@@ -1,7 +1,7 @@
 <p align="center"><img src="logo/valkyr.png" width="150" alt="The Valkyr logo"></p>
 <h1 align="center">VALKYR</h1>
 
-**Your old phone or tablet becomes a control deck for your PC.** Keys for your apps, shortcuts for 80 programs, live PC stats, music and volume, your AI agents, all your lights in one colour, a big clock, a touchpad, and your PC screen on the phone, or the phone as a second monitor. Over your own Wi-Fi, free, no account, no adverts.
+**Your old phone or tablet becomes a control deck for your PC.** Keys for your apps, shortcuts for 80 programs, a gaming mode that gets the PC ready for a game, live PC stats, music and volume, your AI agents, all your lights in one colour, a big clock, a touchpad, and your PC screen on the phone, or the phone as a second monitor. Over your own Wi-Fi, free, no account, no adverts.
 
 ![The keys](pictures/deck.png)
 
@@ -60,6 +60,37 @@ Wait a moment. The phone and the PC find each other, and **both show the same nu
 - **Easier with a mouse?** Do all of it [in Valkyr's window on the PC](#change-everything-on-the-pc).
 
 A key can open an app, a website, a file or a folder, press a shortcut, type a text, control music and sound, take a screenshot, lock the PC, change the lights, switch one lamp, show a live number such as the FPS, count down a timer, or do several things one after another.
+
+### GAMING MODE: tap the logo
+
+![Gaming mode](pictures/gaming.png)
+
+Tap the **VALKYR logo** at the top. The panel turns red and black, the PC gets ready for your game, and the gaming window opens there. Tap the logo again to go back to your keys: gaming mode stays on until you tap the big **ON** button or the game closes.
+
+**What it does on the PC**, and every one of these has its own switch:
+
+| | |
+|---|---|
+| **Windows power mode** | goes to Best performance |
+| **Screen speed** | goes to the fastest your screen can do |
+| **NVIDIA FPS limit** | is taken away, or set to what you choose |
+| **Windows Game Mode** | is switched on |
+| **The game goes first** | the game is served before other programs |
+| **Other apps step back** | what runs in the background gets less of the processor. Nothing is closed unless you ask for it |
+
+**Everything is put back** when you switch it off or when the game closes (if you switched it on by hand, it waits 2 minutes first, so you can open the game again). Valkyr writes down every old setting before it changes it. So even after a crash or a power cut it is put back, at the latest the next time Valkyr starts. Nothing is ever put inside the game.
+
+- **Always turn on for it:** open a game and flip this switch on the phone. From then on gaming mode starts with that game and stops with it. Until you remove the game from the list, Windows also keeps using the fast graphics card for it, and it has its own entry in NVIDIA's settings.
+- **FPS in the game:** a small display over the game with FPS, 1% low, temperatures and load. **Ctrl+Alt+F** shows or hides it. Set the game to Borderless or Windowed: over a true full screen no display of this kind can be seen.
+- **Does it help?** measures your game for 30 seconds without and 30 seconds with gaming mode and shows both numbers. If it makes no difference in your game, it says so. When a game is held back by the graphics card alone, there is often little to gain.
+- **Most FPS:** the game no longer waits for the screen. More FPS, but the picture can tear and the PC gets hotter.
+- **No phone at hand?** Click the logo in Valkyr's window on the PC, or right-click the icon near the clock and choose **Gaming mode**.
+
+![The gaming window on the PC](pictures/pc-gaming.png)
+
+In the window on the PC there is more: a list of what runs in the background, NVIDIA's settings for each game, the look of the display over the game, and **overclocking** for NVIDIA cards that allow it. Overclocking is off until you switch it on, asks for administrator rights, and never touches the voltage.
+
+**You had Headroom?** It is a part of Valkyr now. Your settings and saved games move over by themselves.
 
 ### Shortcuts of your programs
 
@@ -182,7 +213,7 @@ The PC tells you when the phone shows its screen, and you can switch this off in
 
 ### Settings
 
-Tap the gear. The colour and the metal of the panel, names under the keys, dimming, a warning when the PC gets hot, how the touchpad feels, a lock with your fingerprint, saving your keys to a file, and **Disconnect** when the phone should leave the PC alone for a while.
+Tap the gear. The colour and the metal of the panel, whether the logo starts gaming mode at once, names under the keys, dimming, a warning when the PC gets hot, how the touchpad feels, a lock with your fingerprint, saving your keys to a file, and **Disconnect** when the phone should leave the PC alone for a while.
 
 ### Change everything on the PC
 
@@ -269,8 +300,11 @@ Measured on a laptop with a Ryzen 7 7840HS (all 16 threads = 100 %):
 | The same at 30, 60, 90 or 120 pictures a second, a small moving thing on the screen | 0.1 to 0.4 % | about 170 MB reserved |
 | Phone is a second monitor | 0.1 to 0.3 % | about 120 MB reserved |
 | Valkyr's own window is open | 0.0 to 0.1 % more | 15 to 20 MB more |
+| Gaming mode is on and waits for a game | 0.01 % more | 7 MB more reserved |
+| Gaming mode in a game | 0.03 to 0.05 % more | 36 MB more reserved |
+| The gaming window is open on the PC | about 0.1 % more | about 60 MB more reserved |
 
-The window is a separate part. When you close it, it is gone from the memory completely, and Valkyr keeps running.
+The window and gaming mode are separate parts. When you do not need them, they are gone from the memory completely, and Valkyr keeps running. If you want the FPS display in every game, also without gaming mode, one part of about 12 MB stays: gaming window > **OVERLAY**.
 
 ## Is it safe?
 
@@ -282,7 +316,7 @@ The window is a separate part. When you close it, it is gone from the memory com
 - **Only two things go to the internet by themselves**, and you can switch off both:
   - **Lyrics:** while the big player is open, the phone asks lrclib.net for the words of the song. It sends the title, artist, album and length, nothing else. Off: gear > Privacy.
   - **Latency:** one tiny echo every 2 seconds to 1.1.1.1 (or 8.8.8.8), only while STATS is open. It holds no data of yours. Off: gear > Stats.
-- Valkyr opens no door in the Windows firewall and needs no administrator rights. Only two things ask for them, once, and only if you want them: the laptop keyboard colours and the second monitor.
+- Valkyr opens no door in the Windows firewall and needs no administrator rights. Only three things ask for them, and only if you want them: the laptop keyboard colours, the second monitor and overclocking.
 - **On the phone** (gear > Privacy) you can lock the app with your fingerprint, forbid pictures of its screen, and delete everything.
 - Whoever holds your paired phone can use your PC. If you lose it: PC window > **Forget all phones**.
 
@@ -298,6 +332,7 @@ The window is a separate part. When you close it, it is gone from the memory com
 | **The PC needs the new version**, or the phone stays on "Looking for" after an update | Phone and PC must both have the newest version. Download both again. |
 | No FPS, and the lists under **FPS** and **Network** stay empty | FPS appears only while a game or program in front is drawing new pictures. If it never appears, Windows does not allow it yet: [see below](#fps-and-network-lists-stay-empty). |
 | An agent does not show up | It appears after its first message. Agents inside WSL are not seen. |
+| Gaming mode is on and FPS stay the same | Tap **Does it help?** to be sure. A limit inside the game, V-Sync or the graphics card itself may hold it back. The page says so when it sees it. |
 | No processor temperature | Windows gives this number to normal programs only on PCs with an AMD processor and AMD's graphics driver. On Intel it stays empty. |
 | Touches do nothing in one program | It runs as administrator. Windows does not let normal programs press keys there. |
 | A film is black on the phone | Netflix and others protect their picture. Valkyr cannot show it. |
@@ -324,7 +359,7 @@ This adds you to the Windows group *Performance Log Users*. Everything else in V
 
 ### Remove Valkyr
 
-In the PC window switch off everything you switched on under **Settings**. Right-click the icon near the clock, choose **Exit**, and delete Valkyr.exe. Its settings are in `%LOCALAPPDATA%\Valkyr`. On the phone, uninstall the app like any other.
+Switch gaming mode off, and in the PC window switch off everything you switched on under **Settings**. Right-click the icon near the clock, choose **Exit**, and delete Valkyr.exe. Its settings are in `%LOCALAPPDATA%\Valkyr`. On the phone, uninstall the app like any other.
 
 **Needs:** 64-bit Windows 10 or 11 (tested on 11), and Android 8 or newer (tested on a Vivo V20 with Android 13 and on virtual phones and tablets with Android 16). Bluetooth lights need Android's permission for nearby devices, which the app asks for when you look for them.
 
