@@ -91,7 +91,7 @@ static void WINAPI onNet(PVOID, PMIB_UNICASTIPADDRESS_ROW, MIB_NOTIFICATION_TYPE
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR args, int) {
     SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_DEFAULT_DIRS); W a = args; { W c = GetCommandLineW(); size_t h = c.rfind(L" --hook "); if (h != W::npos) { W k = c.substr(h + 8); while (!k.empty() && k.back() <= L' ') k.pop_back(); if (k == L"claude" || k == L"codex" || k == L"antigravity") return hookRun(k); } }      // Antigravity starts it without quotes around the path
-    if (!a.compare(0, 16, L"--install-light ")) return installLight(a.substr(16)); if (a == L"--remove-light") return removeLight(); if (!a.compare(0, 17, L"--install-screen ")) return second::install(a.substr(17)); if (a == L"--remove-screen") return second::remove();
+    if (!a.compare(0, 16, L"--install-light ")) return installLight(a.substr(16)); if (a == L"--remove-light") return removeLight(); if (!a.compare(0, 17, L"--install-screen ")) return second::install(a.substr(17)); if (a == L"--remove-screen") return second::remove(); if (a == L"--update-screen") return second::renew();
     if (a == L"--term") return termRun(); WSADATA wd; WSAStartup(MAKEWORD(2, 2), &wd); SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2); if (!a.compare(0, 9, L"--worker ")) return worker(a.substr(9)); if (!a.compare(0, 9, L"--screen ")) return screen(a.substr(9)); if (!a.compare(0, 7, L"--pair ")) return pairAsk(a.substr(7)); if (a == L"--window") return window(a);
     HANDLE one = CreateMutexW(0, TRUE, L"Local\\ValkyrPC" TAG); if (GetLastError() == ERROR_ALREADY_EXISTS) { openWindow(); return 0; } (void)one;
 #ifndef DH_TEST

@@ -14,7 +14,7 @@ struct __declspec(uuid("f8679f50-850a-41cf-9c72-430f290290c8")) IPolicyConfig : 
     virtual HRESULT STDMETHODCALLTYPE SetDefaultEndpoint(PCWSTR id, ERole role) = 0; };
 static const CLSID CLSID_Policy = { 0x870af99c,0x171d,0x4f9e,{0xaf,0x0d,0xe6,0x3d,0xf4,0x0c,0x2b,0xc9} };
 struct Ch { S id; W exe, name; std::vector<ComPtr<ISimpleAudioVolume>> v; std::vector<ComPtr<IAudioMeterInformation>> m; bool active = false; };
-static SRWLOCK lk = SRWLOCK_INIT; struct Lock { Lock() { AcquireSRWLockExclusive(&lk); } ~Lock() { ReleaseSRWLockExclusive(&lk); } };
+static SRWLOCK lk = SRWLOCK_INIT; namespace { struct Lock { Lock() { AcquireSRWLockExclusive(&lk); } ~Lock() { ReleaseSRWLockExclusive(&lk); } }; }
 static ComPtr<IMMDeviceEnumerator> en; static std::vector<Ch> chs; static ComPtr<IAudioEndpointVolume> master, mic; static ComPtr<IAudioMeterInformation> mMeter, micMeter; static W outId;
 static std::map<W, W> names;
 void audio::init() { CoCreateInstance(__uuidof(MMDeviceEnumerator), 0, CLSCTX_ALL, IID_PPV_ARGS(&en)); }

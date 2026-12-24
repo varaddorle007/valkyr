@@ -32,6 +32,8 @@ final class Device {
     static Device of(JSONObject o) { Device b = new Device(o.optString("k"), o.optString("ip"), o.optString("n")); b.on = o.optBoolean("on", true); b.key = o.optString("key"); b.sub = o.optString("sub"); b.id = o.optString("id"); b.ver = o.optString("ver"); b.host = o.optString("host"); b.was = o.optInt("was", -1); if (b.kind.equals("alexa")) b.dark = b.was == 1; return b; }
     /** Where it is, in words. */
     String place() { return kind.equals("alexa") ? "a routine of Alexa" : kind.equals("setup") ? "" : kind.equals("ble") ? id : far || ip.isEmpty() ? "over the internet" : ip; }
+    /** The same as a short mark, for keys on the deck: some devices have a secret in their full name, and that has no place in a saved file or on the PC. */
+    String tag() { try { return kind + "|#" + Store.hex(java.security.MessageDigest.getInstance("SHA-256").digest(uid().getBytes("UTF-8"))).substring(0, 16); } catch (Exception e) { return kind; } }
     String uid() { if (kind.equals("ble")) return "ble|" + ip; if (kind.equals("tuya") && !id.isEmpty()) return "tuya|" + id; if (kind.equals("alexa")) return "alexa|" + key + "|" + sub; return kind + "|" + ip + "|" + (kind.equals("url") ? key : sub); }
     boolean plug() { return kind.equals("shelly") && (sub.equals("relay") || sub.equals("switch")) || kind.equals("ha") && !sub.startsWith("light.") || (kind.equals("tuya") || kind.equals("kasa")) && sub.equals("plug"); }
     /** Shortest time between two orders. Yeelight allows 60 a minute, a Hue room one a second. */

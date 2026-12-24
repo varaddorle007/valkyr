@@ -8,6 +8,7 @@
 #include <winioctl.h>
 #include <ntddvdeo.h>
 #include <wrl/client.h>
+#include <appmodel.h>
 #include <algorithm>
 #include <set>
 #pragma comment(lib,"shell32.lib")
@@ -43,8 +44,9 @@ static bool power(const GUID& g, S& err) { static auto f = (DWORD(WINAPI*)(GUID)
 static bool shut(UINT how, S& err) { HANDLE t; if (OpenProcessToken(GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, &t)) { TOKEN_PRIVILEGES p = { 1 }; LookupPrivilegeValueW(0, SE_SHUTDOWN_NAME, &p.Privileges[0].Luid); p.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED; AdjustTokenPrivileges(t, 0, &p, 0, 0, 0); CloseHandle(t); } if (ExitWindowsEx(how, SHTDN_REASON_MAJOR_OTHER | SHTDN_REASON_FLAG_PLANNED)) return true; err = "Windows refused"; return false; }   // never forces apps to close, so unsaved work is asked for
 /** The name of the exe behind a shortcut, in small letters. */
 static W target(IShellItem* i) { ComPtr<IShellItem2> s; W r; if (!i || FAILED(i->QueryInterface(IID_PPV_ARGS(&s)))) return r; LPWSTR t = 0; if (SUCCEEDED(s->GetString(PKEY_Link_TargetParsingPath, &t)) && t) { r = t; CoTaskMemFree(t); r = r.substr(r.rfind(L'\\') + 1); for (auto& c : r) c = towlower(c); if (r.size() < 5 || r.compare(r.size() - 4, 4, L".exe")) r.clear(); } return r; }
+HWND act::raised;                                          // the window that came to the front instead of a new one
 /** Shows a program that runs already instead of starting it a second time. x: the exe names the phone knows for it. */
-static bool runs(const W& item, const S& x) { ComPtr<IShellItem> i; SHCreateItemFromParsingName(item.c_str(), 0, IID_PPV_ARGS(&i)); S own = utf8(target(i.Get())), l = x; if (own == "update.exe") own.clear(); if (!own.empty() && (x.empty() || own.find("launcher") == S::npos && ("|" + x + "|").find("|" + own + "|") == S::npos)) l = own; return !l.empty() && act::front(l) == 1; }
+static bool runs(const W& item, const S& x) { ComPtr<IShellItem> i; SHCreateItemFromParsingName(item.c_str(), 0, IID_PPV_ARGS(&i)); S own = utf8(target(i.Get())), l = x; if (own == "update.exe") own.clear(); if (!own.empty() && (x.empty() || own.find("launcher") == S::npos && ("|" + x + "|").find("|" + own + "|") == S::npos)) l = own; if (l.empty() || act::front(l) != 1) return false; act::raised = GetForegroundWindow(); return true; }
 bool act::run(const J& a, S& err) {
     const S& k = a["k"].s; const S& v = a["v"].s;
     if (k == "hotkey") return shortcut(a, err); if (k == "text") { text(wide(v)); return true; } 
@@ -66,6 +68,12 @@ S act::apps() {
     ComPtr<IShellItem> x; bool any = false; std::set<W> names; while (e->Next(1, x.ReleaseAndGetAddressOf(), 0) == S_OK) { LPWSTR n = 0, p = 0; if (SUCCEEDED(x->GetDisplayName(SIGDN_NORMALDISPLAY, &n)) && SUCCEEDED(x->GetDisplayName(SIGDN_PARENTRELATIVEPARSING, &p))) { W ln = n; for (auto& c : ln) c = towlower(c); if (!wcsstr(p, L"://") && ln.find(L"uninstall") == W::npos && ln.find(L"documentation") == W::npos && ln.find(L"release notes") == W::npos) { o += (any ? ",[" : "[") + jstr(W(p)) + "," + jstr(W(n)) + "," + jstr(target(x.Get())) + "]"; any = true; names.insert(ln); } } CoTaskMemFree(n); CoTaskMemFree(p); }
     for (auto id : { FOLDERID_Desktop, FOLDERID_PublicDesktop }) { PWSTR d; if (FAILED(SHGetKnownFolderPath(id, 0, 0, &d))) continue; W dir = d; CoTaskMemFree(d); WIN32_FIND_DATAW fd; HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &fd); if (h == INVALID_HANDLE_VALUE) continue; do { W n = fd.cFileName, ln = n; for (auto& c : ln) c = towlower(c); if (n.size() < 5 || ln.compare(ln.size() - 4, 4, L".lnk") && ln.compare(ln.size() - 4, 4, L".url")) continue; n.resize(n.size() - 4); ln.resize(ln.size() - 4); if (ln.find(L"uninstall") != W::npos || !names.insert(ln).second) continue; W path = dir + L"\\" + fd.cFileName; ComPtr<IShellItem> s; SHCreateItemFromParsingName(path.c_str(), 0, IID_PPV_ARGS(&s)); o += (any ? ",[" : "[") + jstr(path) + "," + jstr(n) + "," + jstr(target(s.Get())) + "]"; any = true; } while (FindNextFileW(h, &fd)); FindClose(h); }      // some programs (Fusion, games) only have an icon on the desktop
     return o + "]}";
+}
+/** The file of a program from the Store ("family!name"), as it stands in the program's own description. */
+S act::storeExe(const S& id) {
+    size_t p = id.find('!'); if (p == S::npos) return ""; W fam = wide(id.substr(0, p)); UINT32 n = 0, len = 0; if (GetPackagesByPackageFamily(fam.c_str(), &n, 0, &len, 0) != ERROR_INSUFFICIENT_BUFFER || !n) return ""; std::vector<PWSTR> names(n); W buf(len, 0); if (GetPackagesByPackageFamily(fam.c_str(), &n, names.data(), &len, &buf[0])) return "";
+    wchar_t dir[1024]; UINT32 dl = 1024; if (GetPackagePathByFullName(names[0], &dl, dir)) return ""; HANDLE h = CreateFileW((W(dir) + L"\\AppxManifest.xml").c_str(), GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0); if (h == INVALID_HANDLE_VALUE) return ""; S x(std::min<DWORD>(GetFileSize(h, 0), 1 << 20), 0); DWORD got = 0; ReadFile(h, &x[0], (DWORD)x.size(), &got, 0); CloseHandle(h); x.resize(got);
+    size_t a = x.find("<Application "); while (a != S::npos) { size_t e = x.find('>', a); S t = x.substr(a, e - a); if (t.find(" Id=\"" + id.substr(p + 1) + "\"") != S::npos) { size_t q = t.find(" Executable=\""); if (q == S::npos) return ""; q += 13; S r = t.substr(q, t.find('"', q) - q); r = r.substr(r.find_last_of("\\/") + 1); for (auto& c : r) c = (char)tolower(c); return r; } a = x.find("<Application ", a + 1); } return "";
 }
 bool act::icon(const S& id, Bytes& png) {                    // id: "app:<name from apps()>" or "file:<path>"
     ComPtr<IShellItem> it; ComPtr<IShellItemImageFactory> f; HRESULT h = !id.compare(0, 4, "app:") ? SHCreateItemFromParsingName((L"shell:AppsFolder\\" + wide(id.substr(4))).c_str(), 0, IID_PPV_ARGS(&it)) : !id.compare(0, 5, "file:") ? SHCreateItemFromParsingName(wide(id.substr(5)).c_str(), 0, IID_PPV_ARGS(&it)) : E_FAIL;

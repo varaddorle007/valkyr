@@ -11,7 +11,7 @@
 using namespace winrt; using namespace winrt::Windows::Media::Control; using Microsoft::WRL::ComPtr;
 typedef GlobalSystemMediaTransportControlsSession Ses; typedef GlobalSystemMediaTransportControlsSessionManager Man;
 static Man man{ nullptr }; static Ses ses{ nullptr }; static event_token t0, t1, t2, t3; static SRWLOCK lk = SRWLOCK_INIT; static S lastKey, lastArt;
-struct Lock { Lock() { AcquireSRWLockExclusive(&lk); } ~Lock() { ReleaseSRWLockExclusive(&lk); } };
+namespace { struct Lock { Lock() { AcquireSRWLockExclusive(&lk); } ~Lock() { ReleaseSRWLockExclusive(&lk); } }; }
 
 static ComPtr<IWICImagingFactory> wic() { ComPtr<IWICImagingFactory> f; CoCreateInstance(CLSID_WICImagingFactory, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&f)); return f; }
 static bool encode(IWICImagingFactory* f, IWICBitmapSource* src, REFGUID kind, REFWICPixelFormatGUID pf, Bytes& out) {

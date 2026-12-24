@@ -57,6 +57,7 @@ Wait a moment. The phone and the PC find each other, and **both show the same nu
 - **Add a key:** tap the pencil, then an empty place with a **+**.
 - **Move a key:** tap the pencil, then hold the key and drag it.
 - **More pages:** tap the pencil, then **Page**. If you want, a page opens by itself when a game or program starts: tap the pencil, then the page's name.
+- **Easier with a mouse?** Do all of it [in Valkyr's window on the PC](#change-everything-on-the-pc).
 
 A key can open an app, a website, a file or a folder, press a shortcut, type a text, control music and sound, take a screenshot, lock the PC, change the lights, switch one lamp, show a live number such as the FPS, count down a timer, or do several things one after another.
 
@@ -106,15 +107,17 @@ The network page shows latency to the internet and to your router, jitter, lost 
 
 ![Mixer](pictures/mixer.png)
 
-Volume for every program, microphone, and switching between speakers and headphones. The wave on the music line follows the real sound. Tap the cover for the big player:
+Volume for every program, microphone, and switching between speakers and headphones. The wave on the music line follows the real sound. Tap anywhere on the music for the big player:
 
 ![The big player](pictures/player.png)
+
+The words of the song run along with the music when they are known. They come from the free, open collection [LRCLIB](https://lrclib.net), so not every song has them. You can switch this off: gear > Privacy.
 
 ### AGENTS: your AI agents
 
 ![Agents](pictures/agents.png)
 
-What every agent on the PC is doing right now: **Thinking**, **Working**, **Writing the answer**, **Needs you**, **Finished** or **Stopped**, live. Also its steps, its sub-agents, the model, the tokens and how full its memory is.
+Three groups, each with its own colour: **Working** (green), **Finished** (blue) and **Needs your input** (amber), live. Tap an agent and you see what it is doing right now, its steps, its sub-agents, the model, the tokens and how full its memory is.
 
 ![An agent asks something](pictures/agent-question.png)
 
@@ -158,17 +161,20 @@ Tap the **small screen icon to the left of the gear**. Choose what the phone sho
 
 **A copy of the PC screen:** you see the whole PC screen and can use it.
 
-**A second monitor:** the PC gets one more monitor, and it is your phone. Push a window over the right edge of the PC's screen and it is on the phone.
+**A second monitor:** the PC gets one more monitor, and it is your phone. Programs that you open **on the phone** also open there: tap **Open** beside the picture, or start them with your finger from the taskbar or the desktop. What you open with the PC's own mouse stays on the PC's screen. You can also push a window over the right edge of the PC's screen.
 
 The buttons beside the picture:
 
 | Button | What it does |
 |---|---|
+| **Open** | Your programs. Tap one and it opens on the screen you see on the phone |
 | **Finger** | Touch the picture as if the PC had a touch screen. Hold = right click. Tap the button again for **Mouse** (the picture is a touchpad) or **Watch** (touches do nothing). |
 | **Zoom** | Make the picture bigger with two fingers |
 | **Type** | Keyboard |
-| **Options** | Copy or second monitor, how big things are, other screen, smoother picture |
+| **Options** | Copy or second monitor, 30, 60, 90 or 120 pictures a second, how big things are, other screen |
 | **Close** | Stop |
+
+**30, 60, 90 or 120 Hz:** more is smoother, but never more than your phone's own display can show. Under the choice the app says how many that is. Fewer save battery and Wi-Fi. If you set up the second monitor with version 1.3, Windows asks you once more before it can run at 90 or 120 Hz. Choose 90 or 120 and the app shows what to do.
 
 The PC tells you when the phone shows its screen, and you can switch this off in Valkyr's window on the PC.
 
@@ -177,6 +183,18 @@ The PC tells you when the phone shows its screen, and you can switch this off in
 ### Settings
 
 Tap the gear. The colour and the metal of the panel, names under the keys, dimming, a warning when the PC gets hot, how the touchpad feels, a lock with your fingerprint, saving your keys to a file, and **Disconnect** when the phone should leave the PC alone for a while.
+
+### Change everything on the PC
+
+![The keys in the window on the PC](pictures/pc-deck.png)
+
+Click the Valkyr icon near the clock of Windows. In the window you can change nearly everything of the phone with mouse and keyboard, and the phone shows it at once. The phone has to be connected.
+
+- **DECK:** click a key and give it a name, picture, colour and what it should do. Drag keys to move them, or drop them on a page's name. You can also drop a program or file from the Explorer on a place.
+- **SHORTCUTS:** the shortcuts of your programs. Change them, add your own, or put one on a key.
+- **PHONE:** colours, clock, screen, stats, touchpad and the other settings of the phone.
+
+The lock and the pairing can only be changed on the phone itself.
 
 ### Phones and tablets
 
@@ -243,14 +261,16 @@ Measured on a laptop with a Ryzen 7 7840HS (all 16 threads = 100 %):
 |---|---|---|
 | Phone not connected | 0.00 % | 1 to 3 MB |
 | DECK, without music | 0.01 % | 3 MB in use, 32 MB reserved |
-| DECK with the music wave | 0.03 % | 31 MB reserved, up to 50 MB in use right after connecting |
-| STATS and its lists | 0.03 to 0.08 % | 7 to 13 MB in use, 35 MB reserved |
-| MIXER, CLOCK | 0.00 to 0.08 % | 12 to 15 MB in use, 36 MB reserved |
-| AGENTS, with 30 agents | 0.2 % | 15 MB in use, 36 MB reserved |
+| DECK with the music wave | 0.03 % | 32 MB reserved, up to 53 MB in use right after connecting |
+| STATS and its lists | 0.00 to 0.08 % | 9 to 13 MB in use, 35 MB reserved |
+| MIXER, CLOCK | 0.00 to 0.08 % | 12 to 17 MB in use, 36 MB reserved |
+| AGENTS, with 30 agents | 0.2 % | 15 to 28 MB in use, 38 MB reserved |
 | Phone shows the whole PC screen, video playing | 0.4 % | about 70 MB, and 5 to 6 % of the graphics card |
+| The same at 30, 60, 90 or 120 pictures a second, a small moving thing on the screen | 0.1 to 0.4 % | about 170 MB reserved |
 | Phone is a second monitor | 0.1 to 0.3 % | about 120 MB reserved |
+| Valkyr's own window is open | 0.0 to 0.1 % more | 15 to 20 MB more |
 
-The window of the PC program needs some memory of its own while it is open. Close it, Valkyr keeps running.
+The window is a separate part. When you close it, it is gone from the memory completely, and Valkyr keeps running.
 
 ## Is it safe?
 
@@ -259,7 +279,9 @@ The window of the PC program needs some memory of its own while it is open. Clos
 - A new phone gets in only after somebody at the PC says **Yes, the same number**. The phone answers only to the PC it was paired with, and only inside the home network.
 - The keys lie in the phone's protected key store and in Windows' own. Songs, agents' texts and the picture of the PC are only shown, never saved.
 - If you sign in to Smart Life or Alexa, the phone talks to Tuya or Voice Monkey about these devices, and only then.
-- **The only thing Valkyr sends to the internet by itself** is one tiny echo every 2 seconds, which measures the latency. It goes to 1.1.1.1 (or 8.8.8.8), holds no data of yours, and only while STATS is open. You can switch it off: gear > Stats.
+- **Only two things go to the internet by themselves**, and you can switch off both:
+  - **Lyrics:** while the big player is open, the phone asks lrclib.net for the words of the song. It sends the title, artist, album and length, nothing else. Off: gear > Privacy.
+  - **Latency:** one tiny echo every 2 seconds to 1.1.1.1 (or 8.8.8.8), only while STATS is open. It holds no data of yours. Off: gear > Stats.
 - Valkyr opens no door in the Windows firewall and needs no administrator rights. Only two things ask for them, once, and only if you want them: the laptop keyboard colours and the second monitor.
 - **On the phone** (gear > Privacy) you can lock the app with your fingerprint, forbid pictures of its screen, and delete everything.
 - Whoever holds your paired phone can use your PC. If you lose it: PC window > **Forget all phones**.
@@ -279,7 +301,9 @@ The window of the PC program needs some memory of its own while it is open. Clos
 | No processor temperature | Windows gives this number to normal programs only on PCs with an AMD processor and AMD's graphics driver. On Intel it stays empty. |
 | Touches do nothing in one program | It runs as administrator. Windows does not let normal programs press keys there. |
 | A film is black on the phone | Netflix and others protect their picture. Valkyr cannot show it. |
-| The PC screen on the phone is slow or jumps | Go closer to the router or use its 5 GHz Wi-Fi. In **Options** switch **Extra smooth** off. |
+| The PC screen on the phone is slow or jumps | Go closer to the router or use its 5 GHz Wi-Fi. In **Options** choose **30 Hz**. |
+| A program opens on the PC's screen and not on the phone | Open it on the phone: with **Open** beside the picture or with your finger. Some programs put themselves back where they were last time. Push those over once with the mouse. |
+| The big player shows no lyrics | Not every song is in the free collection. The phone also needs internet, and the switch in gear > Privacy must be on. |
 | **Press Windows+P on the PC and choose "Extend"** | Windows switched the second monitor on but shows nothing on it. Do what it says, once. |
 | A Bluetooth strip is not found | Switch it on, come close, and close its own app on every phone. It listens to one phone at a time. |
 | A lamp is not found | Look in the [list](#which-lights-work) for what it needs first. It must be on the same Wi-Fi as the phone. |

@@ -43,7 +43,7 @@ W exeDir(); W dataFile(const wchar_t* n);              // where Valkyr keeps its
 bool lightThere(); void askAdmin(HWND w, bool on, bool quiet = false); bool autoStart(); void setAuto(bool on);     // main.cpp
 #define NOTASKED 0xFFFFFFFE                            // the owner did not say yes to Windows
 W progDir(); W userSid(); DWORD elevate(HWND w, const W& args, DWORD ms); int makeTask(const wchar_t* name, const W& exe, const W& sid, const wchar_t* about, const wchar_t* many, const wchar_t* limit); void dropTask(const wchar_t* name);
-namespace second { bool possible(); bool installed(); int state(); W name(bool* attached); bool on(int w, int h, const std::function<bool()>& stop, S& err); void off(bool said); int setup(HWND w, const std::function<void(int)>& now); int drop(HWND w); const char* why(int e); int install(const W& a); int remove(); }      // the phone as a second monitor (second.cpp)
+namespace second { bool possible(); bool installed(); int state(); W name(bool* attached); bool on(int w, int h, int hz, const std::function<bool()>& stop, S& err); int hz(); bool old(); int renew(); int update(HWND w, const std::function<void(int)>& now); void off(bool said); int setup(HWND w, const std::function<void(int)>& now); int drop(HWND w); const char* why(int e); int install(const W& a); int remove(); }      // the phone as a second monitor (second.cpp)
 bool viaWindow(UINT msg, int secs, const std::function<void(int)>& now, int& res);      // Valkyr's window asks Windows for a permission (lights.cpp)
 bool readFile(const W& p, Bytes& b); bool writeFile(const W& p, const void* d, size_t n);
 
@@ -75,7 +75,8 @@ namespace hooks { void start(); void stop(); void rest(); S state(); bool set(bo
 namespace voice { void show(bool on); void picture(const S& id); bool act(const S& v, S& err); bool keep(bool on, S& err); }     // Voicemod (voice.cpp)
 int hookRun(const W& agent); int termRun();
 namespace term { int state(DWORD pid, bool deep, S& q, uint64_t& still); void watch(DWORD pid, const S& id); void type(DWORD pid, const S& text, const S& key, bool go, const S& id); DWORD seen(const S& id); void rest(); }     // the terminal of an agent (term.cpp)
-namespace act { bool toFront(HWND w); bool run(const J& a, S& err); void mouse(int dx, int dy); void click(int b, int down); void scroll(int v, int h); void text(const W& w); bool keys(const S& combo, S& err); S apps(); bool icon(const S& id, Bytes& png); bool known(const S& key); int front(const S& exes); bool shortcut(const J& a, S& err); S owned(const S& app); }      // actions.cpp, appkeys.cpp
+namespace act { bool toFront(HWND w); bool run(const J& a, S& err); void mouse(int dx, int dy); void click(int b, int down); void scroll(int v, int h); void text(const W& w); bool keys(const S& combo, S& err); S apps(); S storeExe(const S& id); bool icon(const S& id, Bytes& png); bool known(const S& key); int front(const S& exes); bool shortcut(const J& a, S& err); S owned(const S& app); extern HWND raised; }      // actions.cpp, appkeys.cpp
+namespace mover { void start(bool (*where)(RECT&)); void finger(int x, int y, bool down); void open(const J& a); }      // what is opened on the phone's screen stays there (mover.cpp)
 bool pngFromIcon(HICON ic, Bytes& out); bool shrinkImage(const Bytes& in, int side, Bytes& out, bool png = false);
 int worker(const W& args); int screen(const W& args); int window(const W& args); int pairAsk(const W& args);
 // the encrypted connection to the phone (worker.cpp). mode 0 = control, 1 = pairing, 2 = screen

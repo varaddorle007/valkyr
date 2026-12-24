@@ -13,5 +13,5 @@ cl.exe /nologo /std:c++17 /EHsc /O1 /MT /W3 /utf-8 /Fo%OUT%\ dhlight.cpp /link /
 cl.exe /nologo /std:c++17 /EHsc /O1 /MT /W3 /utf-8 /Fo%OUT%\ dhscreen.cpp /link /SUBSYSTEM:WINDOWS /OUT:%OUT%\dhscreen.exe || exit /b 1
 rc.exe /nologo /i %OUT% /fo %OUT%\app.res app.rc || exit /b 1
 set LAZY=/DELAYLOAD:d3d11.dll /DELAYLOAD:dxgi.dll /DELAYLOAD:mfplat.dll /DELAYLOAD:gdiplus.dll /DELAYLOAD:dwmapi.dll /DELAYLOAD:newdev.dll delayimp.lib
-cl.exe /nologo /MP4 /std:c++17 /EHsc /O1 /GL /Gy /MT /W3 /utf-8 %DEF% /Fo%OUT%\ main.cpp worker.cpp screen.cpp window.cpp base.cpp stats.cpp fps.cpp audio.cpp media.cpp lights.cpp actions.cpp appkeys.cpp agents.cpp voice.cpp top.cpp term.cpp hooks.cpp second.cpp %OUT%\app.res /link /LTCG /OPT:REF /OPT:ICF /SUBSYSTEM:WINDOWS %LAZY% /OUT:%EXE% || exit /b 1
+cl.exe /nologo /MP4 /std:c++17 /EHsc /O1 /GL /Gy /MT /W3 /utf-8 %DEF% /Fo%OUT%\ main.cpp worker.cpp screen.cpp window.cpp base.cpp stats.cpp fps.cpp audio.cpp media.cpp lights.cpp actions.cpp appkeys.cpp agents.cpp voice.cpp top.cpp term.cpp hooks.cpp second.cpp mover.cpp ui.cpp desk.cpp %OUT%\app.res /link /LTCG /OPT:REF /OPT:ICF /SUBSYSTEM:WINDOWS %LAZY% /OUT:%EXE% || exit /b 1
 echo Built.

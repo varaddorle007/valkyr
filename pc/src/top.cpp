@@ -14,14 +14,14 @@
 #include <unordered_map>
 #include <set>
 #pragma comment(lib,"ntdll.lib")
-static SRWLOCK lk = SRWLOCK_INIT; struct Lock { Lock() { AcquireSRWLockExclusive(&lk); } ~Lock() { ReleaseSRWLockExclusive(&lk); } };
+static SRWLOCK lk = SRWLOCK_INIT; namespace { struct Lock { Lock() { AcquireSRWLockExclusive(&lk); } ~Lock() { ReleaseSRWLockExclusive(&lk); } }; }
 static SRWLOCK ak = SRWLOCK_INIT; struct LockA { LockA() { AcquireSRWLockExclusive(&ak); } ~LockA() { ReleaseSRWLockExclusive(&ak); } };      // for `apps`
 static ULONGLONG tick() { return GetTickCount64(); }
 
 // ---- the programs: one entry for all processes of the same exe ----
 struct App { W exe, name; S icon; std::set<DWORD> pids; };
 static std::map<W, App> apps;                                                  // by exe path, small letters
-struct Seen { LONGLONG born = 0, cpu = -1; ULONGLONG rd = 0, wr = 0; W key; bool now = false; }; static std::unordered_map<DWORD, Seen> pids;
+namespace { struct Seen { LONGLONG born = 0, cpu = -1; ULONGLONG rd = 0, wr = 0; W key; bool now = false; }; } static std::unordered_map<DWORD, Seen> pids;
 static S hash8(const W& s) { UINT h = 2166136261u; for (wchar_t c : s) { h ^= c; h *= 16777619u; } return fmt("x:%08x", h); }
 static W low(W s) { for (auto& c : s) c = towlower(c); return s; }
 static const W& keyOf(DWORD pid, LONGLONG born, const wchar_t* img, int len) {
@@ -63,7 +63,7 @@ static void WINAPI onNet(PEVENT_RECORD e) {
     if (id == 1169 || id == 1170) { DWORD n = u4(d + 12); if (same(a, al, b, bl)) return; Lock l; Flow& f = flows[u4(r)]; (id == 1170 ? f.dn : f.up) += n; f.total += n; f.at = tick(); return; }
     ULONGLONG tcb = id == 1300 ? u8(d) : u8(r + 12); Lock l; if (cons.size() > 20000) cons.clear(); cons[tcb] = { u4(r + 4), same(a, al, b, bl) };                                      // 1300 already open, 1033 opened by a program here, 1017 opened from outside
 }
-struct Props { EVENT_TRACE_PROPERTIES p; wchar_t name[64]; }; static void props(Props& P) { ZeroMemory(&P, sizeof P); P.p.Wnode.BufferSize = sizeof P; P.p.Wnode.ClientContext = 1; P.p.Wnode.Flags = WNODE_FLAG_TRACED_GUID; P.p.LogFileMode = EVENT_TRACE_REAL_TIME_MODE; P.p.FlushTimer = 1; P.p.BufferSize = 64; P.p.MinimumBuffers = 6; P.p.MaximumBuffers = 32; P.p.LoggerNameOffset = sizeof(EVENT_TRACE_PROPERTIES); }
+namespace { struct Props { EVENT_TRACE_PROPERTIES p; wchar_t name[64]; }; } static void props(Props& P) { ZeroMemory(&P, sizeof P); P.p.Wnode.BufferSize = sizeof P; P.p.Wnode.ClientContext = 1; P.p.Wnode.Flags = WNODE_FLAG_TRACED_GUID; P.p.LogFileMode = EVENT_TRACE_REAL_TIME_MODE; P.p.FlushTimer = 1; P.p.BufferSize = 64; P.p.MinimumBuffers = 6; P.p.MaximumBuffers = 32; P.p.LoggerNameOffset = sizeof(EVENT_TRACE_PROPERTIES); }
 static void netClose() { if (hs) { Props P; props(P); ControlTraceW(hs, 0, &P.p, EVENT_TRACE_CONTROL_STOP); hs = 0; } if (ht != INVALID_PROCESSTRACE_HANDLE) { CloseTrace(ht); ht = INVALID_PROCESSTRACE_HANDLE; } if (hp) { WaitForSingleObject(hp, 3000); CloseHandle(hp); hp = 0; } Lock l; cons.clear(); flows.clear(); }
 static ULONG netOpen() {
     Props P; props(P); ControlTraceW(0, NET, &P.p, EVENT_TRACE_CONTROL_STOP); props(P); ULONG r = StartTraceW(&hs, NET, &P.p); if (r) { hs = 0; return r; }

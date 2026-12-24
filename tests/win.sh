@@ -1,0 +1,3 @@
+# source this: opens the test build's window beside the running demo and drives it. win "steps" (see window.ps1); pictures go to build/
+win() { local R; R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$R/tests/window.ps1")" ValkyrWindowTest "$(echo "$1" | sed -E "s#shot:([a-z0-9]+)#shot:$(cygpath -m "$R/build")/\1.png#g")"; }
+winopen() { local R; R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; (cd "$R/build/pct" && DH_DEMO=1 DH_SECOND=1 DH_HOME="$(cygpath -w "$R/build/demo")" nohup ./Valkyr.exe --window >/dev/null 2>&1 &) ; }

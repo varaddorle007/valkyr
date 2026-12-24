@@ -57,7 +57,7 @@ static void WINAPI onEvent(PEVENT_RECORD e) {
     ReleaseSRWLockExclusive(&lk);
 }
 
-struct Props { EVENT_TRACE_PROPERTIES p; wchar_t name[64]; };
+namespace { struct Props { EVENT_TRACE_PROPERTIES p; wchar_t name[64]; }; }
 static void initProps(Props& P) {
     ZeroMemory(&P, sizeof P); P.p.Wnode.BufferSize = sizeof P; P.p.Wnode.ClientContext = 1; P.p.Wnode.Flags = WNODE_FLAG_TRACED_GUID;
     P.p.LogFileMode = EVENT_TRACE_REAL_TIME_MODE; P.p.FlushTimer = 1;

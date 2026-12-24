@@ -49,22 +49,37 @@ int second::state() {
 static HANDLE alive, bye;
 static bool runTask(const W& arg) { ComPtr<ITaskService> s; ComPtr<ITaskFolder> f; ComPtr<IRegisteredTask> t; ComPtr<IRunningTask> r; return SUCCEEDED(CoCreateInstance(CLSID_TaskScheduler, 0, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&s))) && SUCCEEDED(s->Connect(_variant_t(), _variant_t(), _variant_t(), _variant_t())) && SUCCEEDED(s->GetFolder(_bstr_t(L"\\"), &f)) && SUCCEEDED(f->GetTask(_bstr_t(TASK2), &t)) && SUCCEEDED(t->Run(_variant_t(arg.c_str()), &r)); }
 static bool sized(const W& n, int w, int h) { DEVMODEW m = {}; m.dmSize = sizeof m; return EnumDisplaySettingsExW(n.c_str(), ENUM_CURRENT_SETTINGS, &m, 0) && (int)m.dmPelsWidth == w && (int)m.dmPelsHeight == h; }
+/** How many pictures a second this monitor shows now. */
+static int rate(const W& n) { DEVMODEW m = {}; m.dmSize = sizeof m; return EnumDisplaySettingsExW(n.c_str(), ENUM_CURRENT_SETTINGS, &m, 0) ? (int)m.dmDisplayFrequency : 0; }
+int second::hz() {
+#ifdef DH_TEST
+    if (getenv("DH_SECOND")) { const char* e = getenv("DH_HZ"); return e ? atoi(e) : 240; }
+#endif
+    W n = name(0); int r = n.empty() ? 0 : rate(n); return r > 1 ? r : 60; }
+/** The helper in Program Files is from a version that only knew 60 Hz. */
+bool second::old() {
+#ifdef DH_TEST
+    if (getenv("DH_SECOND")) return getenv("DH_HZ") && !exists(dataFile(L"second-new.txt"));
+#endif
+    DWORD v = 0, n = sizeof v; return installed() && (RegGetValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VER, RRF_RT_REG_DWORD, 0, &v, &n) || v < 2); }
+/** Takes the rate that comes closest to the wish. */
+static void pace(const W& n, int w, int h, int hz) { int best = 0; DEVMODEW m = {}; m.dmSize = sizeof m; for (DWORD i = 0; EnumDisplaySettingsExW(n.c_str(), i, &m, 0); i++) if ((int)m.dmPelsWidth == w && (int)m.dmPelsHeight == h) { int f = (int)m.dmDisplayFrequency; if (!best || abs(f - hz) < abs(best - hz)) best = f; } if (!best || abs(rate(n) - best) < 2) return; m = {}; m.dmSize = sizeof m; m.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT | DM_DISPLAYFREQUENCY; m.dmPelsWidth = w; m.dmPelsHeight = h; m.dmDisplayFrequency = best; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY, 0); }
 static BOOL CALLBACK edge(HMONITOR, HDC, LPRECT r, LPARAM p) { LONG& x = *(LONG*)p; if (r->right > x) x = r->right; return TRUE; }
 /** Puts the new screen to the right of the others. Where Windows already knows a place for it, that place stays: the owner may have moved it. */
-static bool place(int w, int h, const std::function<bool()>& stop) {
+static bool place(int w, int h, int hz, const std::function<bool()>& stop) {
     bool at; W n; auto wait = [&](int ms, bool want) { for (int i = 0; i <= ms / 100; i++) { n = second::name(&at); if (!n.empty() && (at || !want)) return true; if (stop()) return false; Sleep(100); } return false; };
     if (!wait(12000, false)) return false; if (at && second::installed()) for (int i = 0; i < 80 && !sized(n, w, h) && !stop(); i++) { Sleep(100); n = second::name(&at); }      // still on in the size from before: it goes off and comes back
     if (n.empty() && !wait(6000, false)) return false; if (!at && !copied && !wait(1500, true) && !copied) { DEVMODEW m = {}; m.dmSize = sizeof m; m.dmFields = DM_POSITION | DM_PELSWIDTH | DM_PELSHEIGHT; LONG x = 0; EnumDisplayMonitors(0, 0, edge, (LPARAM)&x); m.dmPosition.x = x; m.dmPelsWidth = w; m.dmPelsHeight = h; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY | CDS_NORESET, 0); ChangeDisplaySettingsExW(0, 0, 0, 0, 0); }
     if (!at && (copied || !wait(2000, true))) { SetDisplayConfig(0, 0, 0, 0, SDC_APPLY | SDC_TOPOLOGY_EXTEND); if (!wait(3000, true)) return false; }      // the same as Windows+P, "Extend"
-    if (second::installed() && !sized(n, w, h)) { DEVMODEW m = {}; m.dmSize = sizeof m; m.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT; m.dmPelsWidth = w; m.dmPelsHeight = h; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY, 0); } return true;
+    if (second::installed() && !sized(n, w, h)) { DEVMODEW m = {}; m.dmSize = sizeof m; m.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT; m.dmPelsWidth = w; m.dmPelsHeight = h; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY, 0); } if (second::installed()) pace(n, w, h, hz); return true;
 }
-bool second::on(int w, int h, const std::function<bool()>& stop, S& err) {
+bool second::on(int w, int h, int hz, const std::function<bool()>& stop, S& err) {
 #ifdef DH_TEST
     if (getenv("DH_SECOND")) { Sleep(700); return true; }
 #endif
     alive = CreateMutexW(0, FALSE, VDD_ALIVE); if (alive) WaitForSingleObject(alive, 3000); bye = CreateEventW(0, FALSE, FALSE, VDD_BYE); if (bye) ResetEvent(bye);
     if (installed() && !runTask(wfmt(L"%d %d", w, h))) { err = "Windows did not start the second screen. In Valkyr on the PC, switch \"Phone as a second screen\" off and on again."; return false; }
-    if (!place(w, h, stop)) { err = name(0).empty() ? "The second screen did not start. In Valkyr on the PC, switch \"Phone as a second screen\" off and on again." : "Press Windows+P on the PC and choose \"Extend\"."; return false; } return true;
+    if (!place(w, h, hz, stop)) { err = name(0).empty() ? "The second screen did not start. In Valkyr on the PC, switch \"Phone as a second screen\" off and on again." : "Press Windows+P on the PC and choose \"Extend\"."; return false; } return true;
 }
 void second::off(bool said) { if (said && bye) SetEvent(bye); if (alive) ReleaseMutex(alive); }
 
@@ -78,6 +93,12 @@ int second::setup(HWND wnd, const std::function<void(int)>& now) {
     if (!get || FAILED(get(0, URL, zip.c_str(), 0, 0))) { DeleteFileW(zip.c_str()); return 1; } Bytes b; BYTE h[32]; if (!readFile(zip, b) || b.size() != ZIPSIZE || (cr::sha(b, h), memcmp(h, ZIPSHA, 32))) { DeleteFileW(zip.c_str()); return 2; }
     now(2); ULONGLONG t0 = GetTickCount64(); DWORD r = elevate(wnd, L"--install-screen " + userSid() + L" " + zip, 240000); DeleteFileW(zip.c_str()); return r == 0 ? 0 : r == NOTASKED ? (GetTickCount64() - t0 > 110000 ? 7 : 3) : r == 20 ? 4 : r == 30 ? 5 : 6;
 }
+/** Puts the newer helper in the place of an old one. The driver stays as it is, and nothing is fetched. */
+int second::update(HWND wnd, const std::function<void(int)>& now) {
+#ifdef DH_TEST
+    if (getenv("DH_SECOND")) { now(2); Sleep(2500); if (const char* q = getenv("DH_NO")) if (*q) return *q == '2' ? 7 : 3; writeFile(dataFile(L"second-new.txt"), "1", 1); return 0; }
+#endif
+    now(2); ULONGLONG t0 = GetTickCount64(); DWORD r = elevate(wnd, L"--update-screen", 240000); return r == 0 ? 0 : r == NOTASKED ? (GetTickCount64() - t0 > 110000 ? 7 : 3) : 6; }
 int second::drop(HWND wnd) {
 #ifdef DH_TEST
     if (getenv("DH_SECOND")) { DeleteFileW(dataFile(L"second-ok.txt").c_str()); return 0; }
@@ -93,9 +114,15 @@ static bool removeDev(const W& id, W* inf) {
 static void wipe(const W& dir) { WIN32_FIND_DATAW f; HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &f); if (h != INVALID_HANDLE_VALUE) { do { W n = f.cFileName; if (n == L"." || n == L"..") continue; if (f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) continue; if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) wipe(dir + L"\\" + n); else DeleteFileW((dir + L"\\" + n).c_str()); } while (FindNextFileW(h, &f)); FindClose(h); } RemoveDirectoryW(dir.c_str()); }
 static W findInf(const W& dir) { W r; WIN32_FIND_DATAW f; HANDLE h = FindFirstFileW((dir + L"\\*").c_str(), &f); if (h == INVALID_HANDLE_VALUE) return r; do { W n = f.cFileName; if (n == L"." || n == L"..") continue; if (f.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) { W q = findInf(dir + L"\\" + n); if (!q.empty()) r = q; } else if (!_wcsicmp(n.c_str(), L"MttVDD.inf")) r = dir + L"\\" + n; } while (r.empty() && FindNextFileW(h, &f)); FindClose(h); return r; }
 int second::remove() {
-    CoInitializeEx(0, COINIT_MULTITHREADED); dropTask(TASK2); W dir = progDir() + L"\\screen", inf; wchar_t id[400], p[MAX_PATH]; DWORD n = sizeof id; if (!RegGetValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL, RRF_RT_REG_SZ, 0, id, &n)) { removeDev(id, &inf); if (!inf.empty()) SetupUninstallOEMInfW(inf.c_str(), SUOI_FORCEDELETE, 0); RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL); RegDeleteKeyW(HKEY_LOCAL_MACHINE, VDD_KEY); }
-    n = sizeof p; if (!RegGetValueW(HKEY_LOCAL_MACHINE, VKEY, L"VDDPATH", RRF_RT_REG_SZ, 0, p, &n) && !_wcsicmp(p, dir.c_str())) { RegDeleteKeyW(HKEY_LOCAL_MACHINE, VKEY); RegDeleteKeyW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\MikeTheTech"); } wipe(dir); W x = progDir() + L"\\dhscreen.exe"; for (int i = 0; i < 20 && exists(x) && !DeleteFileW(x.c_str()); i++) Sleep(150); RemoveDirectoryW(progDir().c_str()); return 0;
+    CoInitializeEx(0, COINIT_MULTITHREADED); dropTask(TASK2); W dir = progDir() + L"\\screen", inf; wchar_t id[400], p[MAX_PATH]; DWORD n = sizeof id; if (!RegGetValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL, RRF_RT_REG_SZ, 0, id, &n)) { removeDev(id, &inf); if (!inf.empty()) SetupUninstallOEMInfW(inf.c_str(), SUOI_FORCEDELETE, 0); RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL); RegDeleteKeyValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VER); RegDeleteKeyW(HKEY_LOCAL_MACHINE, VDD_KEY); }
+    n = sizeof p; if (!RegGetValueW(HKEY_LOCAL_MACHINE, VKEY, L"VDDPATH", RRF_RT_REG_SZ, 0, p, &n) && !_wcsicmp(p, dir.c_str())) { RegDeleteKeyW(HKEY_LOCAL_MACHINE, VKEY); RegDeleteKeyW(HKEY_LOCAL_MACHINE, L"SOFTWARE\\MikeTheTech"); } wipe(dir); W x = progDir() + L"\\dhscreen.exe"; DeleteFileW((x + L".old").c_str()); for (int i = 0; i < 20 && exists(x) && !DeleteFileW(x.c_str()); i++) Sleep(150); RemoveDirectoryW(progDir().c_str()); return 0;
 }
+/** Writes this version's helper. One that runs right now cannot be overwritten, but it can be moved aside. */
+static bool helper(const W& exe) {
+    HRSRC r = FindResourceW(0, L"DHSCREEN", RT_RCDATA); HGLOBAL g = r ? LoadResource(0, r) : 0; W o = exe + L".old"; if (!g) return false; DeleteFileW(o.c_str()); if (!writeFile(exe, LockResource(g), SizeofResource(0, r))) { if (!MoveFileExW(exe.c_str(), o.c_str(), MOVEFILE_REPLACE_EXISTING)) return false; if (!writeFile(exe, LockResource(g), SizeofResource(0, r))) { MoveFileExW(o.c_str(), exe.c_str(), 0); return false; } MoveFileExW(o.c_str(), 0, MOVEFILE_DELAY_UNTIL_REBOOT); }
+    DWORD v = 2; return !RegSetKeyValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VER, REG_DWORD, &v, sizeof v);
+}
+int second::renew() { wchar_t b[400]; DWORD n = sizeof b; W exe = progDir() + L"\\dhscreen.exe"; if (RegGetValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL, RRF_RT_REG_SZ, 0, b, &n) || !exists(exe)) return 2; return helper(exe) ? 0 : 3; }
 // args: sid zip
 int second::install(const W& a) {
     size_t k = a.find(L' '); if (k == W::npos || !intel()) return 2; W sid = a.substr(0, k), zip = a.substr(k + 1), dir = progDir() + L"\\screen", exe = progDir() + L"\\dhscreen.exe"; wchar_t p[MAX_PATH]; DWORD n = sizeof p; CoInitializeEx(0, COINIT_MULTITHREADED);
@@ -103,7 +130,7 @@ int second::install(const W& a) {
     Bytes b; BYTE h[32]; if (!readFile(zip, b) || b.size() != ZIPSIZE) return 31; cr::sha(b, h); if (memcmp(h, ZIPSHA, 32)) return 31;      // checked again here, and from now on only the copy in Program Files counts, where no other program can swap it
     auto bad = [&](int r) { remove(); return r; }; CreateDirectoryW(progDir().c_str(), 0); CreateDirectoryW(dir.c_str(), 0); W drv = dir + L"\\driver", z = dir + L"\\driver.zip"; CreateDirectoryW(drv.c_str(), 0); if (!writeFile(z, b.data(), b.size())) return bad(3);
     { wchar_t sys[MAX_PATH]; GetSystemDirectoryW(sys, MAX_PATH); W t = W(sys) + L"\\tar.exe", c = L"\"" + t + L"\" -xf \"" + z + L"\" -C \"" + drv + L"\""; STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi; if (!CreateProcessW(t.c_str(), &c[0], 0, 0, 0, CREATE_NO_WINDOW, 0, dir.c_str(), &si, &pi)) return bad(4); WaitForSingleObject(pi.hProcess, 30000); CloseHandle(pi.hThread); CloseHandle(pi.hProcess); DeleteFileW(z.c_str()); } W inf = findInf(drv); if (inf.empty()) return bad(4);
-    std::string x = vddXml(1280, 720); HRSRC r = FindResourceW(0, L"DHSCREEN", RT_RCDATA); HGLOBAL g = r ? LoadResource(0, r) : 0; if (!writeFile(dir + L"\\vdd_settings.xml", x.data(), x.size()) || !g || !writeFile(exe, LockResource(g), SizeofResource(0, r)) || RegSetKeyValueW(HKEY_LOCAL_MACHINE, VKEY, L"VDDPATH", REG_SZ, dir.c_str(), (DWORD)(dir.size() + 1) * 2)) return bad(3);
+    std::string x = vddXml(1280, 720); if (!writeFile(dir + L"\\vdd_settings.xml", x.data(), x.size()) || !helper(exe) || RegSetKeyValueW(HKEY_LOCAL_MACHINE, VKEY, L"VDDPATH", REG_SZ, dir.c_str(), (DWORD)(dir.size() + 1) * 2)) return bad(3);
     GUID cls; wchar_t cn[64], id[400] = L""; if (!SetupDiGetINFClassW(inf.c_str(), &cls, cn, 64, 0)) return bad(5); HDEVINFO s = SetupDiCreateDeviceInfoList(&cls, 0); SP_DEVINFO_DATA d = { sizeof d }; wchar_t hw[] = L"Root\\MttVDD\0";
     bool ok = s != INVALID_HANDLE_VALUE && SetupDiCreateDeviceInfoW(s, cn, &cls, 0, 0, DICD_GENERATE_ID, &d) && SetupDiSetDeviceRegistryPropertyW(s, &d, SPDRP_HARDWAREID, (BYTE*)hw, sizeof hw) && SetupDiCallClassInstaller(DIF_REGISTERDEVICE, s, &d) && SetupDiGetDeviceInstanceIdW(s, &d, id, 400, 0); if (s != INVALID_HANDLE_VALUE) SetupDiDestroyDeviceInfoList(s); if (!ok || RegSetKeyValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL, REG_SZ, id, (DWORD)(wcslen(id) + 1) * 2)) { if (*id) removeDev(id, 0); return bad(6); }
     BOOL boot = FALSE; if (!UpdateDriverForPlugAndPlayDevicesW(0, HWID, inf.c_str(), INSTALLFLAG_FORCE, &boot)) return bad(20);      // Windows itself may ask "Install this device software?" here
