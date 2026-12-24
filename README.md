@@ -242,10 +242,10 @@ Measured on a laptop with a Ryzen 7 7840HS (all 16 threads = 100 %):
 | | Processor | Memory (RAM) |
 |---|---|---|
 | Phone not connected | 0.00 % | 1 to 3 MB |
-| DECK, without music | 0.00 % | 3 MB in use, 32 MB reserved |
+| DECK, without music | 0.01 % | 3 MB in use, 32 MB reserved |
 | DECK with the music wave | 0.03 % | 31 MB reserved, up to 50 MB in use right after connecting |
 | STATS and its lists | 0.03 to 0.08 % | 7 to 13 MB in use, 35 MB reserved |
-| MIXER, CLOCK | 0.00 to 0.05 % | 12 to 15 MB in use, 36 MB reserved |
+| MIXER, CLOCK | 0.00 to 0.08 % | 12 to 15 MB in use, 36 MB reserved |
 | AGENTS, with 30 agents | 0.2 % | 15 MB in use, 36 MB reserved |
 | Phone shows the whole PC screen, video playing | 0.4 % | about 70 MB, and 5 to 6 % of the graphics card |
 
