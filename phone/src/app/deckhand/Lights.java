@@ -5,7 +5,7 @@ import android.graphics.Color; import android.os.*; import org.json.*; import ja
 final class Lights {
     final Store st; final Link link; final Data d; final List<Device> devs = new ArrayList<>(); int rgb, bright; String fx; private final Handler h = new Handler(Looper.getMainLooper()); private long lastMouse, lastLap, lastRgb; private int lastHeat = -1; private boolean mouseQ; private double phase; private String lapSent = "", kbSent = "", rgbSent = "";
     static final int[] SLOT = {0xFF0000, 0xFF6000, 0xFFD000, 0x00FF00, 0x00FFFF, 0x0000FF, 0x9000FF, 0xFFFFFF};      // colours the external keyboard has built in
-    Lights(Store s, Link l, Data d) { st = s; link = l; this.d = d; rgb = s.num("rgb", 0xFF2010); bright = s.num("bright", 100); fx = s.str("fx", "static"); try { JSONArray a = new JSONArray(s.str("bulbs", "[]")); for (int i = 0; i < a.length(); i++) devs.add(Device.of(a.getJSONObject(i))); } catch (JSONException ignored) {} }
+    Lights(Store s, Link l, Data d) { st = s; link = l; this.d = d; rgb = s.num("rgb", 0xFF2010); bright = s.num("bright", 100); fx = s.str("fx", "static"); try { JSONArray a = new JSONArray(s.str("bulbs", "[]")); for (int i = 0; i < a.length(); i++) devs.add(Device.of(a.getJSONObject(i))); } catch (JSONException ignored) {} Cloud.use(s.str("tyid", ""), s.str("tykey", "")); Device.save = () -> h.post(this::saveDevs); }
     void saveDevs() { JSONArray a = new JSONArray(); for (Device b : devs) a.put(b.json()); st.str("bulbs", a.toString(), true); }
     int has(String dev) { return d.lights == null ? 0 : d.lights.optInt(dev); }
     boolean use(String dev) { return st.on("use_" + dev, true); } void use(String dev, boolean v) { st.on("use_" + dev, v, true); lapSent = kbSent = rgbSent = ""; if (v) apply(true); }

@@ -1,7 +1,7 @@
 <p align="center"><img src="logo/valkyr.png" width="150" alt="The Valkyr logo"></p>
 <h1 align="center">VALKYR</h1>
 
-**Your old phone or tablet becomes a control deck for your PC.** Keys for your apps, shortcuts for 80 programs, live PC stats, music and volume, your AI agents, all your lights in one colour, a big clock, a touchpad, and your whole PC screen on the phone. Over your own Wi-Fi, free, no account, no adverts.
+**Your old phone or tablet becomes a control deck for your PC.** Keys for your apps, shortcuts for 80 programs, live PC stats, music and volume, your AI agents, all your lights in one colour, a big clock, a touchpad, and your PC screen on the phone, or the phone as a second monitor. Over your own Wi-Fi, free, no account, no adverts.
 
 ![The keys](pictures/deck.png)
 
@@ -56,7 +56,7 @@ Wait a moment. The phone and the PC find each other, and **both show the same nu
 - **Change a key:** tap the pencil at the top right, then the key. You can choose another app, name, picture and colour.
 - **Add a key:** tap the pencil, then an empty place with a **+**.
 - **Move a key:** tap the pencil, then hold the key and drag it.
-- **More pages:** tap the pencil, then **Page**. A page can also open by itself when a game or program starts: tap the pencil, then the page's name.
+- **More pages:** tap the pencil, then **Page**. If you want, a page opens by itself when a game or program starts: tap the pencil, then the page's name.
 
 A key can open an app, a website, a file or a folder, press a shortcut, type a text, control music and sound, take a screenshot, lock the PC, change the lights, switch one lamp, show a live number such as the FPS, count down a timer, or do several things one after another.
 
@@ -66,8 +66,8 @@ A key can open an app, a website, a file or a folder, press a shortcut, type a t
 
 Valkyr knows **1,900 shortcuts of 80 programs**. Put a program on the deck, and it gets a page of its own:
 
-- **Tap** its key: the program opens, and so does its page. **Switch to it on the PC**, and the page opens by itself.
-- A program that has no key on the deck does not take the page over. Its button appears at the top right of DECK instead.
+- **Tap** its key: the program opens, and so does its page. Nothing opens by itself. When you use a program on the PC, only a small button for it appears at the top right of DECK.
+- **Do you want its page to follow the PC?** Gear > **The keys of a program open**: when you tap it, by themselves for the programs you choose, or by themselves for all.
 - **Change the page:** tap the pencil. Hide what you do not need, add your own shortcuts, put any of them on the deck.
 
 **Your own shortcuts are found by themselves** in Fusion, VS Code (and Cursor, Windsurf, Kiro, Antigravity, Trae), Windows Terminal, KiCad and OBS Studio. For the other programs Valkyr has the standard Windows shortcuts. If you changed one there, change it here too.
@@ -114,7 +114,7 @@ Volume for every program, microphone, and switching between speakers and headpho
 
 ![Agents](pictures/agents.png)
 
-What every agent on the PC is working on: its steps, its sub-agents, the model, the tokens and how full its memory is.
+What every agent on the PC is doing right now: **Thinking**, **Working**, **Writing the answer**, **Needs you**, **Finished** or **Stopped**, live. Also its steps, its sub-agents, the model, the tokens and how full its memory is.
 
 ![An agent asks something](pictures/agent-question.png)
 
@@ -122,7 +122,7 @@ When **Claude, Codex or Antigravity** asks something, the question comes to the 
 
 | | What you see | Answering questions | Writing prompts |
 |---|---|---|---|
-| **Claude** (app and terminal) | everything | yes | yes, it gets the prompt when it is next at work or has just finished |
+| **Claude** (app and terminal) | everything | yes | yes, also when the chat finished long ago. It only has to be open on the PC |
 | **Codex** | everything | yes. Allow Valkyr's three hooks once in Codex: Settings > Hooks | for 10 minutes after a finished job, while the AGENTS page is open and nobody uses the PC. Otherwise the prompt waits |
 | **Antigravity** | everything | yes, except "may I run this command?", which stays on the PC | like Codex |
 | **Agents in a terminal** | work and tokens | through their terminal, while the AGENTS page is open | through their terminal |
@@ -152,19 +152,27 @@ Tap the **small mouse beside the name of your PC**. Move the mouse and type on t
 
 ### Your PC screen on the phone
 
-Tap the **small screen icon to the left of the gear**, then **Yes, show it**. You see the whole PC screen and can use it:
+Tap the **small screen icon to the left of the gear**. Choose what the phone should be:
+
+![A copy or a second monitor](pictures/second-monitor.png)
+
+**A copy of the PC screen:** you see the whole PC screen and can use it.
+
+**A second monitor:** the PC gets one more monitor, and it is your phone. Push a window over the right edge of the PC's screen and it is on the phone.
+
+The buttons beside the picture:
 
 | Button | What it does |
 |---|---|
 | **Finger** | Touch the picture as if the PC had a touch screen. Hold = right click. Tap the button again for **Mouse** (the picture is a touchpad) or **Watch** (touches do nothing). |
 | **Zoom** | Make the picture bigger with two fingers |
 | **Type** | Keyboard |
-| **Options** | Other screen, smoother picture |
+| **Options** | Copy or second monitor, how big things are, other screen, smoother picture |
 | **Close** | Stop |
 
 The PC tells you when the phone shows its screen, and you can switch this off in Valkyr's window on the PC.
 
-**Do you want a real second screen, with other things on it than on your monitor?** Windows only makes an extra screen when a monitor or a *virtual display driver* is there. Valkyr does not install such a driver. If you add one yourself, choose that screen under **Options**, and the phone shows it.
+**The first time you choose "A second monitor"**, tap **Set it up** and say yes on the PC. Windows gives a PC one more monitor only when a driver for it is there. Valkyr fetches the free [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (0.2 MB, from GitHub), checks that it is exactly the right file, and Windows asks you before it is installed. The driver is on only while your phone is the monitor. To take it off again: PC window > **Phone as a second screen**. It does not work on PCs with an ARM processor.
 
 ### Settings
 
@@ -180,7 +188,7 @@ Works on Android 8 or newer, on small phones, big phones, foldables and tablets.
 
 ## Which lights work
 
-Lamps are found by themselves: **LIGHTS > Add more devices**. They must be set up in their own app first and be on the same Wi-Fi as the phone.
+Lamps and strips are found by themselves, over **Wi-Fi and Bluetooth**: **LIGHTS > Add more devices**. Wi-Fi lamps must be set up in their own app first and be on the same Wi-Fi as the phone.
 
 ![Adding a device](pictures/devices.png)
 
@@ -194,25 +202,32 @@ Lamps are found by themselves: **LIGHTS > Add more devices**. They must be set u
 | Nanoleaf | Hold its power button 5 to 7 seconds until it blinks |
 | Shelly, Tasmota (lamps and plugs) | Nothing, as long as they have no password |
 | Home Assistant | Make a long-lived access token there. Then every light it knows works |
-| Smart Life, Tuya, Wipro, Syska, Halonix, Havells and others | Needs a secret key, [see below](#smart-life-and-tuya-lamps) |
+| **Smart Life, Tuya, Wipro**, Syska, Halonix, Havells and others | Sign in once, and all your devices are there, [see below](#smart-life-tuya-and-wipro-sign-in-once) |
+| **Bluetooth strips and lamps** (Lotus Lantern, duoCo Strip, HappyLighting, LED BLE, Magic Home, Triones, Govee and more) | Nothing. Close the strip's own app, tap the strip, and tell Valkyr which colour you see |
+| **Alexa**: everything it knows | One routine for on and one for off, [see below](#alexa) |
+| TP-Link Kasa | Nothing. Tapo and the newest Kasa devices work only through Alexa or Home Assistant |
 | Anything else that has a web address | Choose **Something else: own web address** |
 | Razer mouse | Nothing, it works by itself |
-| HP Victus or OMEN laptop keyboard | In the PC window switch on **Colour the laptop keyboard**. Windows asks once |
+| HP Victus or OMEN laptop keyboard | On the phone tap **LIGHTS**, then **Switch on** beside **Laptop keyboard**, and click **Yes** on the PC, once. It is shown only on laptops |
 | Other keyboards, mice, fans, memory | Install the free program [OpenRGB](https://openrgb.org), start its **SDK Server**. Valkyr finds it by itself |
 | USB keyboard 258A:002A | Tap it on the LIGHTS page and agree. It knows 8 colours |
 
-**What was really tried:** the Razer mouse was tested with a real one. The lamps, plugs, Home Assistant and OpenRGB were tested with small stand-in programs that speak the same language as the real devices, not with the real devices. The two keyboards are not confirmed yet. If yours does not work, please open an [issue](https://github.com/varaddorle007/valkyr/issues) and say which one it is.
+**What was really tried:** the Razer mouse was tested with a real one. The lamps, plugs, Bluetooth strips, Smart Life, Alexa, Home Assistant and OpenRGB were tested with small stand-in programs that speak the same language as the real devices, not with the real devices. The two keyboards are not confirmed yet. If yours does not work, please open an [issue](https://github.com/varaddorle007/valkyr/issues) and say which one it is.
 
-### Smart Life and Tuya lamps
+### Smart Life, Tuya and Wipro: sign in once
 
-These lamps only listen to somebody who knows their secret "local key", and their app does not show it. This part is for a grown-up who does not mind a black window with text:
+These devices only listen to somebody who knows their secret key. Sign in once, and Valkyr fetches the keys of **all** your lamps, plugs and strips by itself. It is free and takes about 5 minutes. The PC helps with typing:
 
-1. Make a free account at [platform.tuya.com](https://platform.tuya.com), create a cloud project there, and link your Smart Life app to it (the site shows a square, and you scan it in the app).
-2. Install [Python](https://www.python.org) on the PC. Then run `python -m pip install tinytuya` and after that `python -m tinytuya wizard`.
-3. The wizard asks for the project's ID and secret and then lists your lamps. Copy the 16 characters called **Local Key**.
-4. On the phone: **LIGHTS > Add more devices > Smart Life / Tuya** and paste the key.
+1. Is your lamp in the Wipro, Syska or Halonix app? Pair it with the app **Smart Life** instead. It is the same system, but only Smart Life lets you sign in here.
+2. On the phone: **LIGHTS > Add more devices > Smart Life / Tuya / Wipro > Sign in**. The page shows the steps, and one button opens the right site on the PC.
+3. On that site ([iot.tuya.com](https://iot.tuya.com)) make a free account, create a cloud project, and scan the square there with your Smart Life app.
+4. Copy the project's **Access ID** and **Access Secret** on the PC, and tap the button on the phone that takes them over. Done: tap the devices you want.
 
-If you set the lamp up again in its app, it gets a new key.
+The keys stay on your phone, encrypted. **The lamp does not show up at all?** Then it is not on your Wi-Fi yet. If Valkyr says **Waits to be set up**, tap it and follow the two steps. Tuya's free access ends after a month and can be renewed there for free. Lamps on your own Wi-Fi keep working without it.
+
+### Alexa
+
+Alexa takes no orders from other apps. But the free skill [Voice Monkey](https://voicemonkey.io) may start your Alexa **routines**, and a routine can switch everything Alexa knows: lamps, plugs, fans, TVs, music. **LIGHTS > Add more devices > Alexa routines** shows the steps. The free plan has 3 routines and 200 starts a month. A routine switches things on and off, it does not follow the colour.
 
 ---
 
@@ -242,8 +257,9 @@ The window of the PC program needs some memory of its own while it is open. Clos
 - Everything between them is encrypted (AES-256). Every connection makes its own new key, so an old recording cannot be opened later.
 - A new phone gets in only after somebody at the PC says **Yes, the same number**. The phone answers only to the PC it was paired with, and only inside the home network.
 - The keys lie in the phone's protected key store and in Windows' own. Songs, agents' texts and the picture of the PC are only shown, never saved.
+- If you sign in to Smart Life or Alexa, the phone talks to Tuya or Voice Monkey about these devices, and only then.
 - **The only thing Valkyr sends to the internet by itself** is one tiny echo every 2 seconds, which measures the latency. It goes to 1.1.1.1 (or 8.8.8.8), holds no data of yours, and only while STATS is open. You can switch it off: gear > Stats.
-- Valkyr opens no door in the Windows firewall and needs no administrator rights. Only the laptop keyboard colours ask for them, once.
+- Valkyr opens no door in the Windows firewall and needs no administrator rights. Only two things ask for them, once, and only if you want them: the laptop keyboard colours and the second monitor.
 - **On the phone** (gear > Privacy) you can lock the app with your fingerprint, forbid pictures of its screen, and delete everything.
 - Whoever holds your paired phone can use your PC. If you lose it: PC window > **Forget all phones**.
 
@@ -256,13 +272,15 @@ The window of the PC program needs some memory of its own while it is open. Clos
 | The phone stays on **Ready to pair** | Is Valkyr open on the PC? Click **Pair a phone** there. Are both on the same Wi-Fi? Guest Wi-Fi often stops devices from seeing each other. |
 | The phone does not find the PC any more | Close the app and open it again. If you use a VPN on the phone, switch it off. |
 | I cannot find the PC window | Click the Valkyr icon near the clock. It may be behind the small arrow **^**. Or double-click Valkyr.exe again. |
-| **The PC needs the new version**, or the phone stays on "Looking for" after an update | Phone and PC must both have version 1.2 or newer. Download both again. |
+| **The PC needs the new version**, or the phone stays on "Looking for" after an update | Phone and PC must both have the newest version. Download both again. |
 | No FPS, and the lists under **FPS** and **Network** stay empty | FPS appears only while a game or program in front is drawing new pictures. If it never appears, Windows does not allow it yet: [see below](#fps-and-network-lists-stay-empty). |
 | An agent does not show up | It appears after its first message. Agents inside WSL are not seen. |
 | No processor temperature | Windows gives this number to normal programs only on PCs with an AMD processor and AMD's graphics driver. On Intel it stays empty. |
 | Touches do nothing in one program | It runs as administrator. Windows does not let normal programs press keys there. |
 | A film is black on the phone | Netflix and others protect their picture. Valkyr cannot show it. |
 | The PC screen on the phone is slow or jumps | Go closer to the router or use its 5 GHz Wi-Fi. In **Options** switch **Extra smooth** off. |
+| **Press Windows+P on the PC and choose "Extend"** | Windows switched the second monitor on but shows nothing on it. Do what it says, once. |
+| A Bluetooth strip is not found | Switch it on, come close, and close its own app on every phone. It listens to one phone at a time. |
 | A lamp is not found | Look in the [list](#which-lights-work) for what it needs first. It must be on the same Wi-Fi as the phone. |
 
 ### FPS and network lists stay empty
@@ -283,7 +301,7 @@ This adds you to the Windows group *Performance Log Users*. Everything else in V
 
 In the PC window switch off everything you switched on under **Settings**. Right-click the icon near the clock, choose **Exit**, and delete Valkyr.exe. Its settings are in `%LOCALAPPDATA%\Valkyr`. On the phone, uninstall the app like any other.
 
-**Needs:** 64-bit Windows 10 or 11 (tested on 11), and Android 8 or newer (tested on a Vivo V20 with Android 13 and on virtual phones and tablets with Android 16).
+**Needs:** 64-bit Windows 10 or 11 (tested on 11), and Android 8 or newer (tested on a Vivo V20 with Android 13 and on virtual phones and tablets with Android 16). Bluetooth lights need Android's permission for nearby devices, which the app asks for when you look for them.
 
 ---
 
@@ -299,7 +317,7 @@ How it works: the phone listens (TCP 47815, UDP 47816) and the PC connects to it
 
 ### Thanks
 
-Light languages were learned from [OpenRazer](https://github.com/openrazer/openrazer), [TinyTuya](https://github.com/jasonacox/tinytuya), [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB), [OmenMon](https://github.com/OmenMon/OmenMon), an [HP keyboard patch for Linux](https://lkml.indiana.edu/2605.2/02372.html) and [redragon-control-center](https://github.com/ehyenmanft/redragon-control-center). The idea for AGENTS comes from Canopy by Nguyễn Thành Đạt. Letters: Roboto Flex (SIL Open Font License). Symbols: Google Material Icons (Apache License 2.0). Pictures of the agents: [LobeHub Icons](https://github.com/lobehub/lobe-icons), [tokscale](https://github.com/junhoyeo/tokscale) and Canopy (MIT License). The licences are in [`licenses/`](licenses).
+Light languages were learned from [OpenRazer](https://github.com/openrazer/openrazer), [TinyTuya](https://github.com/jasonacox/tinytuya), [OpenRGB](https://gitlab.com/CalcProgrammer1/OpenRGB), [OmenMon](https://github.com/OmenMon/OmenMon), the [HP keyboard patch for Linux](https://lkml.indiana.edu/2605.2/02372.html) [redragon-control-center](https://github.com/ehyenmanft/redragon-control-center), [elkbledom](https://github.com/dave-code-ruiz/elkbledom), [led-ble](https://github.com/Bluetooth-Devices/led-ble), [bj_led](https://github.com/8none1/bj_led), [lednetwf_ble](https://github.com/8none1/lednetwf_ble), [govee_ble_lights](https://github.com/Beshelmek/govee_ble_lights) and [notes on the SP110E](https://gist.github.com/RufusVS/31e6d3de958e6a6357463bf79ff44556). The second monitor uses the [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (MIT License), which is fetched from its own page and is not part of Valkyr. The idea for AGENTS comes from Canopy by Nguyễn Thành Đạt. Letters: Roboto Flex (SIL Open Font License). Symbols: Google Material Icons (Apache License 2.0). Pictures of the agents: [LobeHub Icons](https://github.com/lobehub/lobe-icons), [tokscale](https://github.com/junhoyeo/tokscale) and Canopy (MIT License). The licences are in [`licenses/`](licenses).
 
 The logos and names of programs, agents and devices belong to their makers. Valkyr is not made or approved by any of them.
 

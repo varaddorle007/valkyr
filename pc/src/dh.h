@@ -40,7 +40,11 @@ struct J {                                            // small JSON reader
     static bool parse(const S& in, J& out);
 };
 W exeDir(); W dataFile(const wchar_t* n);              // where Valkyr keeps its few settings
-bool lightThere(); void askAdmin(HWND w, bool on); bool autoStart(); void setAuto(bool on);     // main.cpp
+bool lightThere(); void askAdmin(HWND w, bool on, bool quiet = false); bool autoStart(); void setAuto(bool on);     // main.cpp
+#define NOTASKED 0xFFFFFFFE                            // the owner did not say yes to Windows
+W progDir(); W userSid(); DWORD elevate(HWND w, const W& args, DWORD ms); int makeTask(const wchar_t* name, const W& exe, const W& sid, const wchar_t* about, const wchar_t* many, const wchar_t* limit); void dropTask(const wchar_t* name);
+namespace second { bool possible(); bool installed(); int state(); W name(bool* attached); bool on(int w, int h, const std::function<bool()>& stop, S& err); void off(bool said); int setup(HWND w, const std::function<void(int)>& now); int drop(HWND w); const char* why(int e); int install(const W& a); int remove(); }      // the phone as a second monitor (second.cpp)
+bool viaWindow(UINT msg, int secs, const std::function<void(int)>& now, int& res);      // Valkyr's window asks Windows for a permission (lights.cpp)
 bool readFile(const W& p, Bytes& b); bool writeFile(const W& p, const void* d, size_t n);
 
 // ---- crypto ----
@@ -64,10 +68,10 @@ namespace etw { ULONG start(); void flush(); void stop(); std::vector<DWORD> liv
 namespace audio { void init(); void quit(); S list(); S peaks(); int level(); void vol(const S& id, int v); void mute(const S& id, int m); void device(const S& id); W nextOut(); bool micMuted(); S master_(); W exeFor(const S& id); W nice(const W& exe); }
 namespace top { void show(const S& kind, int ms, bool ping, bool internet); S net(); void end(); void clean(); W exe(const S& icon); bool app(const S& icon, bool close, S& err); }      // which programs use the most, and the network (top.cpp)
 namespace media { void start(); void stop(); void cmd(const S& a, double v); void resend(); }
-namespace lights { S list(); bool set(const S& dev, const S& fx, DWORD rgb, int bright, bool save, S& err); }
+namespace lights { bool portable(); bool hpKeyboard(); void allowLaptop(); S list(); bool set(const S& dev, const S& fx, DWORD rgb, int bright, bool save, S& err); }
 #define DH_SAYS "The user typed this on their phone (Valkyr) as the next message:"
-namespace agents { bool pending(); bool prompt(const S& kind, const S& id, const S& s, bool& now, bool& later, S& err); bool mine(const S& kind); bool idle(const S& kind, const S& id); DWORD pidOf(const S& kind, const S& id); bool front(const S& kind, const S& id); void show(bool on, const S& sel); bool visible(); void end(); S poll(bool& more); }                    // what the AI agents are doing (agents.cpp)
-namespace hooks { void start(); void stop(); S state(); bool set(bool on, S& err); bool on(); void repair(); void answer(const J& m); bool send(const S& agent, const S& id, const S& text, bool& now, S& err); bool waiting(const S& agent, const S& id); bool asking(const S& agent, const S& id); S queued(const S& agent, const S& id); }
+namespace agents { bool pending(); bool busy(); bool prompt(const S& kind, const S& id, const S& s, bool& now, bool& later, S& err); bool mine(const S& kind); bool idle(const S& kind, const S& id); DWORD pidOf(const S& kind, const S& id); bool front(const S& kind, const S& id); void show(bool on, const S& sel); bool visible(); void end(); S poll(bool& more); }                    // what the AI agents are doing (agents.cpp)
+namespace hooks { void start(); void stop(); void rest(); S state(); bool set(bool on, S& err); bool on(); void repair(); void answer(const J& m); bool send(const S& agent, const S& id, const S& text, bool& now, S& err); bool waiting(const S& agent, const S& id); bool asking(const S& agent, const S& id); S queued(const S& agent, const S& id); }
 namespace voice { void show(bool on); void picture(const S& id); bool act(const S& v, S& err); bool keep(bool on, S& err); }     // Voicemod (voice.cpp)
 int hookRun(const W& agent); int termRun();
 namespace term { int state(DWORD pid, bool deep, S& q, uint64_t& still); void watch(DWORD pid, const S& id); void type(DWORD pid, const S& text, const S& key, bool go, const S& id); DWORD seen(const S& id); void rest(); }     // the terminal of an agent (term.cpp)

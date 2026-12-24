@@ -48,9 +48,11 @@ static ComPtr<IRegisteredTask> hpTask() { ComPtr<ITaskService> s; ComPtr<ITaskFo
 static SRWLOCK lk = SRWLOCK_INIT; static CONDITION_VARIABLE cv = CONDITION_VARIABLE_INIT; static S want; static bool running;
 static DWORD WINAPI hpThread(void*) { CoInitializeEx(0, COINIT_MULTITHREADED); S last; for (;;) { S c; AcquireSRWLockExclusive(&lk); while (want.empty()) if (!SleepConditionVariableSRW(&cv, &lk, 20000, 0)) { running = false; ReleaseSRWLockExclusive(&lk); CoUninitialize(); return 0; } c = want; want.clear(); ReleaseSRWLockExclusive(&lk);
     if (c != last) { last = c; auto t = hpTask(); ComPtr<IRunningTask> r; if (t) t->Run(_variant_t(wide(c).c_str()), &r); } Sleep(300); } }      // at most three changes a second, always ending on the newest colour
-static bool hpKeyboard() { static int k = -1; if (k < 0) { wchar_t b[256] = L""; DWORD n = sizeof b; RegGetValueW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\BIOS", L"SystemProductName", RRF_RT_REG_SZ, 0, b, &n); k = wcsstr(b, L"Victus") || wcsstr(b, L"OMEN"); } return k == 1; }
+/** A laptop, and not a PC under the desk. */
+bool lights::portable() { static int k = -1; if (k < 0) { k = 0; if (HMODULE m = LoadLibraryExW(L"powrprof.dll", 0, LOAD_LIBRARY_SEARCH_SYSTEM32)) { if (auto f = (int(WINAPI*)(ULONG))GetProcAddress(m, "PowerDeterminePlatformRoleEx")) { int r = f(2); k = r == 2 || r == 8; } FreeLibrary(m); } } return k == 1; }
+bool lights::hpKeyboard() { static int k = -1; if (!portable()) return false; if (k < 0) { wchar_t b[256] = L""; DWORD n = sizeof b; RegGetValueW(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\BIOS", L"SystemProductName", RRF_RT_REG_SZ, 0, b, &n); k = wcsstr(b, L"Victus") || wcsstr(b, L"OMEN"); } return k == 1; }
 static bool laptop(const S& fx, DWORD c, int br, S& err) {
-    if (!hpTask()) { err = "Allow the laptop keyboard first: right-click Valkyr near the PC's clock"; return false; } auto m = [&](int sh) { return (int)(((c >> sh) & 255) * br / 100); };
+    if (!hpTask()) { err = "Allow the laptop keyboard first: tap it on the LIGHTS page"; return false; } auto m = [&](int sh) { return (int)(((c >> sh) & 255) * br / 100); };
     AcquireSRWLockExclusive(&lk); want = fx == "off" ? S("off") : fmt("%02X%02X%02X", m(16), m(8), m(0)); if (!running) { running = true; CloseHandle(CreateThread(0, 131072, hpThread, 0, STACK_SIZE_PARAM_IS_A_RESERVATION, 0)); } ReleaseSRWLockExclusive(&lk); WakeConditionVariable(&cv); return true;
 }
 // ---- OpenRGB: a free program that knows hundreds of keyboards, mice, fans and memory sticks. When its server runs on this PC, Valkyr gives it the colour. ----
@@ -73,5 +75,23 @@ static bool orgb(const S& fx, DWORD c, int br, S& err) {
     for (int go = 0; go < 2 && !ok; go++) { if (og == INVALID_SOCKET && !ogOpen()) break; ok = true; for (size_t i = 0; i < ogLeds.size() && ok; i++) { WORD n = (WORD)ogLeds[i]; if (!n) continue; Bytes b(6 + n * 4); DWORD z = (DWORD)b.size(); memcpy(&b[0], &z, 4); memcpy(&b[4], &n, 2); for (int k = 0; k < n; k++) memcpy(&b[6 + k * 4], &v, 4); ok = ogSend((DWORD)i, 1050, b); } if (!ok) ogClose(); }
     ReleaseSRWLockExclusive(&ol); if (!ok) err = "OpenRGB is not running on the PC"; return ok;
 }
-S lights::list() { find(); return fmt("{\"t\":\"lights\",\"orgb\":%d,\"mouse\":%d,\"kb\":%d,\"laptop\":%d}", ogHave(), rz.empty() ? 0 : 2, pKb.empty() ? 0 : extAllowed() ? 2 : 1, !hpKeyboard() ? 0 : hpTask() ? 2 : 1); }   // 0 not there, 1 needs permission, 2 ready
+/** 0 no laptop, 1 needs the owner's permission, 2 ready, 3 a laptop whose keyboard has no colour that programs can set */
+static int lapNow() {
+#ifdef DH_TEST
+    if (const char* e = getenv("DH_LAP")) return *e - '0';
+#endif
+    return lights::hpKeyboard() ? hpTask() ? 2 : 1 : lights::portable() ? 3 : 0; }
+S lights::list() { find(); return fmt("{\"t\":\"lights\",\"orgb\":%d,\"mouse\":%d,\"kb\":%d,\"laptop\":%d}", ogHave(), rz.empty() ? 0 : 2, pKb.empty() ? 0 : extAllowed() ? 2 : 1, lapNow()); }   // 0 not there, 1 needs permission, 2 ready, 3 a laptop whose keyboard no other program can colour
+/** Something only an administrator may allow: Valkyr's window comes to the front and Windows asks there. The window says how far it is ("asks") and how it ended ("asked"). */
+bool viaWindow(UINT msg, int secs, const std::function<void(int)>& now, int& res) {
+    auto win = [] { return FindWindowW(L"ValkyrWindow" TAG, 0); }; HWND w = win(); if (!w) { wchar_t me[MAX_PATH]; GetModuleFileNameW(0, me, MAX_PATH); W c = W(L"\"") + me + L"\" --window"; STARTUPINFOW si = { sizeof si }; PROCESS_INFORMATION pi; if (CreateProcessW(me, &c[0], 0, 0, FALSE, 0, 0, exeDir().c_str(), &si, &pi)) { CloseHandle(pi.hThread); CloseHandle(pi.hProcess); } for (int i = 0; i < 80 && !(w = win()); i++) Sleep(50); if (w) Sleep(500); }
+    if (!w) return false; act::toFront(w); Sleep(200); RemovePropW(w, L"asked"); PostMessageW(w, msg, 0, 0); int was = 0; for (int i = 0; i < secs * 5; i++) { Sleep(200); int a = (int)(INT_PTR)GetPropW(w, L"asks"); if (a && a != was) { was = a; if (now) now(a); } if (was && !a || !IsWindow(w) || i > 25 && !was) break; } res = (int)(INT_PTR)GetPropW(w, L"asked") - 1; return was != 0;
+}
+/** The phone wants the laptop keyboard. Only an administrator may change that light, so Windows asks for it, once. */
+static DWORD WINAPI allowT(void*) { static volatile LONG once; if (InterlockedExchange(&once, 1)) return 0; CoInitializeEx(0, COINIT_MULTITHREADED); int r;
+#ifdef DH_TEST
+    if (getenv("DH_LAP")) { Sleep(3000); sendJson("{\"t\":\"lap\",\"ok\":0}"); CoUninitialize(); once = 0; return 0; }
+#endif
+    if (!hpTask()) viaWindow(WM_APP + 5, 120, nullptr, r); sendJson(fmt("{\"t\":\"lap\",\"ok\":%d}", hpTask() != 0)); CoUninitialize(); once = 0; return 0; }
+void lights::allowLaptop() { if (!hpKeyboard()) return; HANDLE t = CreateThread(0, 262144, allowT, 0, STACK_SIZE_PARAM_IS_A_RESERVATION, 0); if (t) CloseHandle(t); }
 bool lights::set(const S& dev, const S& fx, DWORD rgb, int br, bool save, S& err) { br = br < 0 ? 0 : br > 100 ? 100 : br; if (dev == "mouse") return mouse(fx, rgb, br, save, err); if (dev == "kb") return kb(fx, (int)rgb, br, err); if (dev == "laptop") return laptop(fx, rgb, br, err); if (dev == "orgb") return orgb(fx, rgb, br, err); err = "Unknown light"; return false; }

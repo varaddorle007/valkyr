@@ -71,8 +71,9 @@ static void shut() {
     api.Reset(); mft.Reset(); act_.Reset(); mgr.Reset(); inV.Reset(); for (int i = 0; i < POOL; i++) { outV[i].Reset(); pool[i].Reset(); } stage.Reset(); last.Reset(); vp.Reset(); ven.Reset(); vctx.Reset(); vdev.Reset(); ctx.Reset(); dev.Reset();
 }
 /** Starts looking at one screen. The error says what the phone should tell its owner. */
+static std::atomic<int> ext{ 0 };                          // 1: the phone is a monitor of its own, and looks at that one. 2: it is one, but looks at another
 static bool start(int& mon, S& err) {
-    auto v = monitors(); if (v.empty()) { err = "No screen is switched on at the PC"; return false; } if (mon < 0 || mon >= (int)v.size()) mon = 0; Mon& m = v[mon]; AcquireSRWLockExclusive(&aL); area = m.d.DesktopCoordinates; ReleaseSRWLockExclusive(&aL); sw = area.right - area.left; sh = area.bottom - area.top;
+    auto v = monitors(); if (v.empty()) { err = "No screen is switched on at the PC"; return false; } int own = -1; if (ext) { W n = second::name(0); for (size_t i = 0; i < v.size(); i++) if (!n.empty() && n == v[i].d.DeviceName) own = (int)i; if (ext == 1) { if (own < 0) { err = "Waiting for the second screen"; return false; } mon = own; } } if (mon < 0 || mon >= (int)v.size()) mon = 0; if (ext) ext = mon == own ? 1 : 2; Mon& m = v[mon]; AcquireSRWLockExclusive(&aL); area = m.d.DesktopCoordinates; ReleaseSRWLockExclusive(&aL); sw = area.right - area.left; sh = area.bottom - area.top;
     if (FAILED(D3D11CreateDevice(m.a.Get(), D3D_DRIVER_TYPE_UNKNOWN, 0, D3D11_CREATE_DEVICE_BGRA_SUPPORT | D3D11_CREATE_DEVICE_VIDEO_SUPPORT, 0, 0, D3D11_SDK_VERSION, &dev, 0, &ctx))) { err = "The PC's graphics driver has no video support"; return false; } ComPtr<ID3D11Multithread> mt; if (SUCCEEDED(ctx.As(&mt))) mt->SetMultithreadProtected(TRUE);
     HRESULT h = m.o->DuplicateOutput(dev.Get(), &dup); if (FAILED(h)) { err = h == E_ACCESSDENIED ? "The PC shows a protected page (lock screen or administrator question). It goes on by itself." : h == DXGI_ERROR_NOT_CURRENTLY_AVAILABLE ? "Too many programs are recording this screen" : "Windows does not let this screen be shown"; return false; }
     DXGI_OUTDUPL_DESC dd; dup->GetDesc(&dd); int tw = dd.ModeDesc.Width, th = dd.ModeDesc.Height; turn = dd.Rotation == DXGI_MODE_ROTATION_ROTATE90 ? 1 : dd.Rotation == DXGI_MODE_ROTATION_ROTATE180 ? 2 : dd.Rotation == DXGI_MODE_ROTATION_ROTATE270 ? 3 : 0;
@@ -84,7 +85,7 @@ static bool start(int& mon, S& err) {
     D3D11_VIDEO_PROCESSOR_INPUT_VIEW_DESC iv = {}; iv.ViewDimension = D3D11_VPIV_DIMENSION_TEXTURE2D; vdev->CreateVideoProcessorInputView(last.Get(), ven.Get(), &iv, &inV); d.Width = vw; d.Height = vh; d.Format = DXGI_FORMAT_NV12; d.BindFlags = D3D11_BIND_RENDER_TARGET; for (int i = 0; i < POOL; i++) { dev->CreateTexture2D(&d, 0, &pool[i]); D3D11_VIDEO_PROCESSOR_OUTPUT_VIEW_DESC ov = {}; ov.ViewDimension = D3D11_VPOV_DIMENSION_TEXTURE2D; if (!pool[i] || FAILED(vdev->CreateVideoProcessorOutputView(pool[i].Get(), ven.Get(), &ov, &outV[i]))) { err = "The PC's graphics driver has no video support"; return false; } }
     RECT s = { 0, 0, tw, th }, o = { 0, 0, vw, vh }; vctx->VideoProcessorSetStreamFrameFormat(vp.Get(), 0, D3D11_VIDEO_FRAME_FORMAT_PROGRESSIVE); vctx->VideoProcessorSetStreamAutoProcessingMode(vp.Get(), 0, FALSE); vctx->VideoProcessorSetStreamSourceRect(vp.Get(), 0, TRUE, &s); vctx->VideoProcessorSetStreamDestRect(vp.Get(), 0, TRUE, &o); vctx->VideoProcessorSetOutputTargetRect(vp.Get(), TRUE, &o); if (turn) vctx->VideoProcessorSetStreamRotation(vp.Get(), 0, TRUE, turn == 1 ? D3D11_VIDEO_PROCESSOR_ROTATION_90 : turn == 2 ? D3D11_VIDEO_PROCESSOR_ROTATION_180 : D3D11_VIDEO_PROCESSOR_ROTATION_270);
     vctx->VideoProcessorSetStreamColorSpace1(vp.Get(), 0, DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709); vctx->VideoProcessorSetOutputColorSpace1(vp.Get(), DXGI_COLOR_SPACE_YCBCR_STUDIO_G22_LEFT_P709);
-    S j = fmt("{\"t\":\"vid\",\"w\":%d,\"h\":%d,\"m\":%d,\"fps\":%d,\"hw\":%d,\"l\":[", vw, vh, mon, fps, hw ? 1 : 0); for (size_t i = 0; i < v.size(); i++) { W n = niceName(v[i].d.DeviceName); if (n.empty()) n = L"Screen " + std::to_wstring(i + 1); RECT q = v[i].d.DesktopCoordinates; j += (i ? ",{\"n\":" : "{\"n\":") + jstr(n) + fmt(",\"w\":%ld,\"h\":%ld}", q.right - q.left, q.bottom - q.top); } sendJson(j + "]}"); key = true; return inV != nullptr;
+    S j = fmt("{\"t\":\"vid\",\"w\":%d,\"h\":%d,\"m\":%d,\"fps\":%d,\"hw\":%d,\"ext\":%d,\"l\":[", vw, vh, mon, fps, hw ? 1 : 0, ext ? 1 : 0); for (size_t i = 0; i < v.size(); i++) { W n = (int)i == own ? W(L"This phone") : niceName(v[i].d.DeviceName); if (n.empty()) n = L"Screen " + std::to_wstring(i + 1); RECT q = v[i].d.DesktopCoordinates; j += (i ? ",{\"n\":" : "{\"n\":") + jstr(n) + fmt(",\"w\":%ld,\"h\":%ld}", q.right - q.left, q.bottom - q.top); } sendJson(j + "]}"); key = true; return inV != nullptr;
 }
 static bool send1(LONGLONG t) {
     int i = slot = (slot + 1) % POOL; D3D11_VIDEO_PROCESSOR_STREAM s = {}; s.Enable = TRUE; s.pInputSurface = inV.Get(); if (FAILED(vctx->VideoProcessorBlt(vp.Get(), outV[i].Get(), 0, 1, &s))) return false; ComPtr<IMFMediaBuffer> b; ComPtr<IMFSample> m; MFCreateSample(&m);
@@ -115,6 +116,7 @@ static void touch(const J& m) {
     AcquireSRWLockShared(&aL); RECT r = area; ReleaseSRWLockShared(&aL); AcquireSRWLockExclusive(&tL); for (auto& q : m["p"].a) { if (q.a.size() < 4) continue; int id = q.a[0].i(), ph = q.a[1].i(), x = r.left + (int)((long long)q.a[2].i() * (r.right - r.left - 1) / 65535), y = r.top + (int)((long long)q.a[3].i() * (r.bottom - r.top - 1) / 65535); x = x < r.left ? r.left : x >= r.right ? r.right - 1 : x; y = y < r.top ? r.top : y >= r.bottom ? r.bottom - 1 : y; Ct* c = 0; for (auto& z : ct) if (z.st && z.id == id) c = &z;
         if (ph == 0 && !c) { for (auto& z : ct) if (!z.st) { z = Ct{ id, x, y, 1 }; break; } } else if (c && ph == 1) { c->x = x; c->y = y; } else if (c && ph >= 2) c->st = 3; } push(); ReleaseSRWLockExclusive(&tL); SetEvent(evTouch);
 }
+static std::atomic<bool> bye{ false };
 static DWORD WINAPI reader(void*) {
     Bytes b; while (!linkDown && recvFrame(b)) { J m; if (b.size() < 2 || b[0] != 'J' || !J::parse(S((char*)b.data() + 1, b.size() - 1), m)) continue; const S& t = m["t"].s; if (t == "a") { int was = shown; got = m["r"].i(); shown = m["s"].i(); SetEvent(evAck);
 #if defined(DH_TEST) || defined(DH_STAT)
@@ -124,15 +126,16 @@ static DWORD WINAPI reader(void*) {
 #ifdef DH_TEST
         else if (t == "tc" && dry("touch")) {}
 #endif
-        else if (t == "tc") touch(m); else if (t == "key") key = true; else if (t == "ping") sendJson("{\"t\":\"pong\"}"); else if (t == "mon") wantMon = m["i"].i(); else if (t == "bye") break; } linkDown = true; SetEvent(evAck); SetEvent(evTouch);
+        else if (t == "tc") touch(m); else if (t == "key") key = true; else if (t == "ping") sendJson("{\"t\":\"pong\"}"); else if (t == "mon") { if (ext) ext = 2; wantMon = m["i"].i(); } else if (t == "bye") { bye = true; break; } } linkDown = true; SetEvent(evAck); SetEvent(evTouch);
     AcquireSRWLockExclusive(&tL); bool any = false; for (auto& c : ct) if (c.st) { c.st = 3; any = true; } if (any) push(); ReleaseSRWLockExclusive(&tL); return 0;
 }
 static void tray(int on) { HWND w = FindWindowW(L"ValkyrTray" TAG, 0); if (w) PostMessageW(w, WM_APP + 2, on, 0); }
-// args: ip port phoneId width height fps screen
+// args: ip port phoneId width height fps screen (1: be a monitor of your own, in this size)
 int screen(const W& args) {
-    wchar_t ip[64] = L"", id[40] = L""; int port = 0, mon = 0; if (swscanf_s(args.c_str(), L"%63s %d %39s %d %d %d %d", ip, 64, &port, id, 40, &maxW, &maxH, &fps, &mon) != 7) return 2; maxW = maxW < 640 ? 640 : maxW > 3840 ? 3840 : maxW; maxH = maxH < 360 ? 360 : maxH > 2160 ? 2160 : maxH; fps = fps < 10 ? 10 : fps > 60 ? 60 : fps; int fps0 = fps;
+    wchar_t ip[64] = L"", id[40] = L""; int port = 0, mon = 0, own = 0; if (swscanf_s(args.c_str(), L"%63s %d %39s %d %d %d %d %d", ip, 64, &port, id, 40, &maxW, &maxH, &fps, &mon, &own) < 7) return 2; maxW = maxW < 640 ? 640 : maxW > 3840 ? 3840 : maxW; maxH = maxH < 360 ? 360 : maxH > 2160 ? 2160 : maxH; fps = fps < 10 ? 10 : fps > 60 ? 60 : fps; int fps0 = fps;
     CoInitializeEx(0, COINIT_MULTITHREADED); if (FAILED(MFStartup(MF_VERSION, MFSTARTUP_LITE))) return 3; Store st; st.load(); if (int r = linkTo(ip, port, utf8(id), 2, st)) return r; evAck = CreateEventW(0, 0, 0, 0); evTouch = CreateEventW(0, 0, 0, 0); semIn = CreateSemaphoreW(0, 0, 1000, 0); wantMon = mon; HANDLE rd = CreateThread(0, 262144, reader, 0, STACK_SIZE_PARAM_IS_A_RESERVATION, 0); CreateThread(0, 131072, holder, 0, STACK_SIZE_PARAM_IS_A_RESERVATION, 0);
-    tray(1); SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED); HANDLE tm = CreateWaitableTimerExW(0, 0, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS); LARGE_INTEGER f, q; QueryPerformanceFrequency(&f); auto now = [&] { QueryPerformanceCounter(&q); return (LONGLONG)((double)q.QuadPart * 1e7 / f.QuadPart); };      // in 100 ns
+    if (own) { S e; maxW &= ~7; maxH &= ~7; sendJson("{\"t\":\"st\",\"s\":\"Switching on the second screen\\u2026\"}"); if (second::on(maxW, maxH, [] { return linkDown.load(); }, e)) { ext = 1; wantMon = mon = 0; } else { sendJson("{\"t\":\"st\",\"s\":" + jstr(e) + "}"); while (!linkDown) WaitForSingleObject(evAck, 1000); } }
+    tray(own ? 2 : 1); SetThreadExecutionState(ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED); HANDLE tm = CreateWaitableTimerExW(0, 0, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS); LARGE_INTEGER f, q; QueryPerformanceFrequency(&f); auto now = [&] { QueryPerformanceCounter(&q); return (LONGLONG)((double)q.QuadPart * 1e7 / f.QuadPart); };      // in 100 ns
     bool ok = false, have = false, dirty = false; int rep = 0, stuck = 0, busy = 0, turns = 0; LONGLONG due = 0, mark = now(); S said;
     while (!linkDown) {
 #if defined(DH_TEST) || defined(DH_STAT)
@@ -147,5 +150,5 @@ int screen(const W& args) {
         if (h == S_OK) { pointer(fi); if (fi.LastPresentTime.QuadPart || !have) { ComPtr<ID3D11Texture2D> x; if (SUCCEEDED(r.As(&x))) { ctx->CopyResource(last.Get(), x.Get()); have = dirty = true; rep = 0; } } dup->ReleaseFrame(); } else if (h == DXGI_ERROR_WAIT_TIMEOUT) again = behind; else { ok = false; shut(); continue; }
         if (!have || !(dirty || key || again)) continue; if (hw && WaitForSingleObject(semIn, 200) != WAIT_OBJECT_0) { if (++stuck > 10) { ok = false; shut(); } continue; } stuck = 0; if (!dirty) rep++; t = now(); if (!send1(t)) { ok = false; shut(); WaitForSingleObject(evAck, 200); continue; } dirty = false; due = t + 10000000 / fps;
     }
-    SetThreadExecutionState(ES_CONTINUOUS); tray(0); shut(); linkEnd(); WaitForSingleObject(rd, 1000); MFShutdown(); return 0;
+    SetThreadExecutionState(ES_CONTINUOUS); tray(0); shut(); if (own) second::off(bye); linkEnd(); WaitForSingleObject(rd, 1000); MFShutdown(); return 0;
 }
