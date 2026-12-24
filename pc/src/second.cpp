@@ -60,17 +60,17 @@ bool second::on(int w, int h, const std::function<bool()>& stop, S& err) {
 void second::off(bool said) { if (said && bye) SetEvent(bye); if (alive) ReleaseMutex(alive); }
 
 // ---- setting it up: first in Valkyr's window, without special rights ----
-/** 0 done, 1 no internet, 2 not the file it should be, 3 the owner said no, 4 Windows did not take the driver, 5 another program has one, 6 did not work */
+/** 0 done, 1 no internet, 2 not the file it should be, 3 the owner said no, 4 Windows did not take the driver, 5 another program has one, 6 did not work, 7 nobody answered: Windows takes its question away after two minutes */
 int second::setup(HWND wnd, const std::function<void(int)>& now) {
 #ifdef DH_TEST
-    if (const char* e = getenv("DH_SECOND")) { now(1); Sleep(1500); now(2); Sleep(2500); if (*e != '0' || getenv("DH_NO") && *getenv("DH_NO")) return 3; writeFile(dataFile(L"second-ok.txt"), "1", 1); return 0; }
+    if (const char* e = getenv("DH_SECOND")) { now(1); Sleep(1500); now(2); Sleep(2500); if (const char* q = getenv("DH_NO")) if (*q) return *q == '2' ? 7 : 3; if (*e != '0') return 3; writeFile(dataFile(L"second-ok.txt"), "1", 1); return 0; }
 #endif
     now(1); W zip = dataFile(L"screen-driver.zip"); DeleteFileW(zip.c_str()); HMODULE u = LoadLibraryExW(L"urlmon.dll", 0, LOAD_LIBRARY_SEARCH_SYSTEM32); auto get = u ? (HRESULT(WINAPI*)(void*, LPCWSTR, LPCWSTR, DWORD, void*))GetProcAddress(u, "URLDownloadToFileW") : 0; CoInitializeEx(0, COINIT_APARTMENTTHREADED);
     if (!get || FAILED(get(0, URL, zip.c_str(), 0, 0))) { DeleteFileW(zip.c_str()); return 1; } Bytes b; BYTE h[32]; if (!readFile(zip, b) || b.size() != ZIPSIZE || (cr::sha(b, h), memcmp(h, ZIPSHA, 32))) { DeleteFileW(zip.c_str()); return 2; }
-    now(2); DWORD r = elevate(wnd, L"--install-screen " + userSid() + L" " + zip, 240000); DeleteFileW(zip.c_str()); return r == 0 ? 0 : r == NOTASKED ? 3 : r == 20 ? 4 : r == 30 ? 5 : 6;
+    now(2); ULONGLONG t0 = GetTickCount64(); DWORD r = elevate(wnd, L"--install-screen " + userSid() + L" " + zip, 240000); DeleteFileW(zip.c_str()); return r == 0 ? 0 : r == NOTASKED ? (GetTickCount64() - t0 > 110000 ? 7 : 3) : r == 20 ? 4 : r == 30 ? 5 : 6;
 }
 int second::drop(HWND wnd) { return elevate(wnd, L"--remove-screen", 60000) ? 1 : 0; }
-const char* second::why(int e) { return e == 1 ? "The driver could not be fetched. Is the PC on the internet?" : e == 2 ? "The file from the internet was not the right one, so it was not used" : e == 3 ? "Windows was told no, so nothing was changed" : e == 4 ? "Windows did not take the driver. Click \"Install\" when it asks" : e == 5 ? "Another program already has a virtual screen on this PC. Switch it on there, and Valkyr uses it" : e ? "That did not work. Nothing was changed" : ""; }
+const char* second::why(int e) { return e == 1 ? "The driver could not be fetched. Is the PC on the internet?" : e == 2 ? "The file from the internet was not the right one, so it was not used" : e == 3 ? "Windows was told no, so nothing was changed" : e == 4 ? "Windows did not take the driver. Click \"Install\" when it asks" : e == 5 ? "Another program already has a virtual screen on this PC. Switch it on there, and Valkyr uses it" : e == 7 ? "Nobody clicked \"Yes\" on the PC within two minutes, so nothing was changed. Try again" : e ? "That did not work. Nothing was changed" : ""; }
 
 // ---- and this runs once, as administrator, after the owner said yes ----
 static bool removeDev(const W& id, W* inf) {

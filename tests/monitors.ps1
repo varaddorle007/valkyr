@@ -1,0 +1,15 @@
+# Two small helpers for realscreen.js. "list": answers every line on its input with the monitors that are on. "show X Y W H LOG": a moving picture there that writes down where it was touched; it never takes the keyboard.
+param($what,$x,$y,$w,$h,$log)
+Add-Type -ReferencedAssemblies System.Drawing,System.Windows.Forms @"
+using System;using System.Drawing;using System.Text;using System.Windows.Forms;using System.Runtime.InteropServices;
+public class Mon{[StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]public struct D{public int cb;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)]public string n;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)]public string s;public int f;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)]public string id;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=128)]public string k;}
+[StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)]public struct M{[MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)]public string n;public short a,b,size,e;public int f,x,y,o,p;public short c1,c2,c3,c4,c5;[MarshalAs(UnmanagedType.ByValTStr,SizeConst=32)]public string fn;public short lp;public int bpp,w,h,fl,hz,r1,r2,r3,r4,r5,r6,r7,r8;}
+[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool EnumDisplayDevicesW(string d,int i,ref D x,int f);[DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern bool EnumDisplaySettingsW(string d,int i,ref M m);[DllImport("user32.dll")]public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
+public static string List(){var r=new StringBuilder("[");var d=new D();d.cb=Marshal.SizeOf(d);for(int i=0;EnumDisplayDevicesW(null,i,ref d,0);i++){if((d.f&1)!=0){var m=new M();m.size=(short)Marshal.SizeOf(m);EnumDisplaySettingsW(d.n,-1,ref m);if(r.Length>1)r.Append(",");r.AppendFormat("{{\"vdd\":{0},\"main\":{1},\"x\":{2},\"y\":{3},\"w\":{4},\"h\":{5},\"hz\":{6}}}",d.id.Contains("MttVDD")?1:0,(d.f&4)!=0?1:0,m.x,m.y,m.w,m.h,m.hz);}d.cb=Marshal.SizeOf(d);}return r.Append("]").ToString();}}
+public class Pic:Form{int n;string log;public Pic(int x,int y,int w,int h,string l){log=l;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;Bounds=new Rectangle(x,y,w,h);BackColor=Color.FromArgb(0,90,200);DoubleBuffered=true;TopMost=true;ShowInTaskbar=false;var t=new Timer();t.Interval=15;t.Tick+=(a,b)=>{n++;Invalidate();};t.Start();}
+protected override bool ShowWithoutActivation{get{return true;}}protected override CreateParams CreateParams{get{var c=base.CreateParams;c.ExStyle|=0x08000080;return c;}}
+protected override void OnMouseDown(MouseEventArgs e){var p=PointToScreen(e.Location);System.IO.File.AppendAllText(log,p.X+" "+p.Y+"\n");}
+protected override void OnPaint(PaintEventArgs e){e.Graphics.FillRectangle(Brushes.OrangeRed,(n*9)%Math.Max(1,Width-120),Height/2-60,120,120);e.Graphics.FillRectangle(Brushes.Lime,0,0,40,40);e.Graphics.FillRectangle(Brushes.Yellow,Width-40,Height-40,40,40);}}
+"@
+[void][Mon]::SetProcessDpiAwarenessContext([IntPtr](-4))
+if($what -eq 'list'){while($null -ne [Console]::In.ReadLine()){[Console]::Out.WriteLine([Mon]::List())}}else{[System.Windows.Forms.Application]::Run((New-Object Pic $x,$y,$w,$h,$log))}
