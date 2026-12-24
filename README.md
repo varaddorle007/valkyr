@@ -172,7 +172,7 @@ The buttons beside the picture:
 
 The PC tells you when the phone shows its screen, and you can switch this off in Valkyr's window on the PC.
 
-**The first time you choose "A second monitor"**, tap **Set it up** and say yes on the PC. Windows gives a PC one more monitor only when a driver for it is there. Valkyr fetches the free [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (0.2 MB, from GitHub), checks that it is exactly the right file, and Windows asks you before it is installed. The driver is on only while your phone is the monitor. To take it off again: PC window > **Phone as a second screen**. It does not work on PCs with an ARM processor.
+**The first time you choose "A second monitor"**, tap **Set it up** and say yes on the PC. Windows gives a PC one more monitor only when a driver for it is there. Valkyr fetches the free [Virtual Display Driver](https://github.com/VirtualDrivers/Virtual-Display-Driver) (0.2 MB, from GitHub), checks that it is exactly the right file, and Windows asks you before it is installed. The driver is on only while your phone is the monitor: about a second after you tap **Close**, the monitor is gone and your windows are back on the PC's screen. If only the Wi-Fi drops, it waits ten seconds for the phone. To take the driver off again: PC window > **Phone as a second screen**. It does not work on PCs with an ARM processor.
 
 ### Settings
 
@@ -248,6 +248,7 @@ Measured on a laptop with a Ryzen 7 7840HS (all 16 threads = 100 %):
 | MIXER, CLOCK | 0.00 to 0.08 % | 12 to 15 MB in use, 36 MB reserved |
 | AGENTS, with 30 agents | 0.2 % | 15 MB in use, 36 MB reserved |
 | Phone shows the whole PC screen, video playing | 0.4 % | about 70 MB, and 5 to 6 % of the graphics card |
+| Phone is a second monitor | 0.1 to 0.3 % | about 120 MB reserved |
 
 The window of the PC program needs some memory of its own while it is open. Close it, Valkyr keeps running.
 

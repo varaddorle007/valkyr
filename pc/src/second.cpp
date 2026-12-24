@@ -21,13 +21,22 @@ static const BYTE ZIPSHA[32] = { 0x92,0x38,0x06,0x8c,0x62,0x88,0xe0,0x54,0x45,0x
 static bool exists(const W& p) { return GetFileAttributesW(p.c_str()) != INVALID_FILE_ATTRIBUTES; }
 static bool intel() { USHORT p = 0, n = 0; if (auto f = (BOOL(WINAPI*)(HANDLE, USHORT*, USHORT*))GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "IsWow64Process2")) f(GetCurrentProcess(), &p, &n); return n != IMAGE_FILE_MACHINE_ARM64; }
 bool second::possible() { return intel(); }
-bool second::installed() { wchar_t b[400]; DWORD n = sizeof b; return !RegGetValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL, RRF_RT_REG_SZ, 0, b, &n) && exists(progDir() + L"\\dhscreen.exe"); }
+bool second::installed() {
+#ifdef DH_TEST
+    if (const char* e = getenv("DH_SECOND")) return *e == '1' || exists(dataFile(L"second-ok.txt"));      // checks never look at the real driver, nor take it off
+#endif
+    wchar_t b[400]; DWORD n = sizeof b; return !RegGetValueW(HKEY_LOCAL_MACHINE, VDD_KEY, VDD_VAL, RRF_RT_REG_SZ, 0, b, &n) && exists(progDir() + L"\\dhscreen.exe"); }
+static bool copied;      // Windows shows the phone's screen as a copy of another one ("Duplicate"): then its monitor hangs on that other screen, and its own one is empty
 /** The name Windows gives the phone's screen now, such as \\.\DISPLAY7. Empty when it is off. */
 W second::name(bool* attached) {
 #ifdef DH_TEST
     if (getenv("DH_SECOND")) { DISPLAY_DEVICEW d = { sizeof d }; EnumDisplayDevicesW(0, 0, &d, 0); if (attached) *attached = true; return d.DeviceName; }      // checks play the second screen with the first one
 #endif
-    W r; if (attached) *attached = false; DISPLAY_DEVICEW d = { sizeof d }; for (DWORD i = 0; EnumDisplayDevicesW(0, i, &d, 0); i++, d.cb = sizeof d) { if (!wcsstr(d.DeviceID, L"MttVDD")) continue; if (d.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) { if (attached) *attached = true; return d.DeviceName; } DISPLAY_DEVICEW m = { sizeof m }; if (r.empty() && EnumDisplayDevicesW(d.DeviceName, 0, &m, 0)) r = d.DeviceName; } return r;
+    W r, bare; bool twin = false; copied = false; if (attached) *attached = false; DISPLAY_DEVICEW d = { sizeof d };
+    for (DWORD i = 0; EnumDisplayDevicesW(0, i, &d, 0); i++, d.cb = sizeof d) {
+        DISPLAY_DEVICEW m = { sizeof m }; if (!wcsstr(d.DeviceID, L"MttVDD")) { if (d.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) for (DWORD j = 0; EnumDisplayDevicesW(d.DeviceName, j, &m, 0); j++, m.cb = sizeof m) if (wcsstr(m.DeviceID, L"MTT1337")) twin = true; continue; }
+        if (d.StateFlags & DISPLAY_DEVICE_ATTACHED_TO_DESKTOP) { if (attached) *attached = true; return d.DeviceName; } if (r.empty() && EnumDisplayDevicesW(d.DeviceName, 0, &m, 0)) r = d.DeviceName; if (bare.empty()) bare = d.DeviceName;
+    } if (r.empty() && twin && !bare.empty()) { copied = true; r = bare; } return r;
 }
 /** 0 it has to be set up first, 1 ready, 2 there is no driver for this kind of processor */
 int second::state() {
@@ -45,8 +54,8 @@ static BOOL CALLBACK edge(HMONITOR, HDC, LPRECT r, LPARAM p) { LONG& x = *(LONG*
 static bool place(int w, int h, const std::function<bool()>& stop) {
     bool at; W n; auto wait = [&](int ms, bool want) { for (int i = 0; i <= ms / 100; i++) { n = second::name(&at); if (!n.empty() && (at || !want)) return true; if (stop()) return false; Sleep(100); } return false; };
     if (!wait(12000, false)) return false; if (at && second::installed()) for (int i = 0; i < 80 && !sized(n, w, h) && !stop(); i++) { Sleep(100); n = second::name(&at); }      // still on in the size from before: it goes off and comes back
-    if (n.empty() && !wait(6000, false)) return false; if (!at && !wait(1500, true)) { DEVMODEW m = {}; m.dmSize = sizeof m; m.dmFields = DM_POSITION | DM_PELSWIDTH | DM_PELSHEIGHT; LONG x = 0; EnumDisplayMonitors(0, 0, edge, (LPARAM)&x); m.dmPosition.x = x; m.dmPelsWidth = w; m.dmPelsHeight = h; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY | CDS_NORESET, 0); ChangeDisplaySettingsExW(0, 0, 0, 0, 0); }
-    if (!at && !wait(2000, true)) { SetDisplayConfig(0, 0, 0, 0, SDC_APPLY | SDC_TOPOLOGY_EXTEND); if (!wait(3000, true)) return false; }      // the same as Windows+P, "Extend"
+    if (n.empty() && !wait(6000, false)) return false; if (!at && !copied && !wait(1500, true) && !copied) { DEVMODEW m = {}; m.dmSize = sizeof m; m.dmFields = DM_POSITION | DM_PELSWIDTH | DM_PELSHEIGHT; LONG x = 0; EnumDisplayMonitors(0, 0, edge, (LPARAM)&x); m.dmPosition.x = x; m.dmPelsWidth = w; m.dmPelsHeight = h; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY | CDS_NORESET, 0); ChangeDisplaySettingsExW(0, 0, 0, 0, 0); }
+    if (!at && (copied || !wait(2000, true))) { SetDisplayConfig(0, 0, 0, 0, SDC_APPLY | SDC_TOPOLOGY_EXTEND); if (!wait(3000, true)) return false; }      // the same as Windows+P, "Extend"
     if (second::installed() && !sized(n, w, h)) { DEVMODEW m = {}; m.dmSize = sizeof m; m.dmFields = DM_PELSWIDTH | DM_PELSHEIGHT; m.dmPelsWidth = w; m.dmPelsHeight = h; ChangeDisplaySettingsExW(n.c_str(), &m, 0, CDS_UPDATEREGISTRY, 0); } return true;
 }
 bool second::on(int w, int h, const std::function<bool()>& stop, S& err) {
@@ -69,7 +78,11 @@ int second::setup(HWND wnd, const std::function<void(int)>& now) {
     if (!get || FAILED(get(0, URL, zip.c_str(), 0, 0))) { DeleteFileW(zip.c_str()); return 1; } Bytes b; BYTE h[32]; if (!readFile(zip, b) || b.size() != ZIPSIZE || (cr::sha(b, h), memcmp(h, ZIPSHA, 32))) { DeleteFileW(zip.c_str()); return 2; }
     now(2); ULONGLONG t0 = GetTickCount64(); DWORD r = elevate(wnd, L"--install-screen " + userSid() + L" " + zip, 240000); DeleteFileW(zip.c_str()); return r == 0 ? 0 : r == NOTASKED ? (GetTickCount64() - t0 > 110000 ? 7 : 3) : r == 20 ? 4 : r == 30 ? 5 : 6;
 }
-int second::drop(HWND wnd) { return elevate(wnd, L"--remove-screen", 60000) ? 1 : 0; }
+int second::drop(HWND wnd) {
+#ifdef DH_TEST
+    if (getenv("DH_SECOND")) { DeleteFileW(dataFile(L"second-ok.txt").c_str()); return 0; }
+#endif
+    return elevate(wnd, L"--remove-screen", 60000) ? 1 : 0; }
 const char* second::why(int e) { return e == 1 ? "The driver could not be fetched. Is the PC on the internet?" : e == 2 ? "The file from the internet was not the right one, so it was not used" : e == 3 ? "Windows was told no, so nothing was changed" : e == 4 ? "Windows did not take the driver. Click \"Install\" when it asks" : e == 5 ? "Another program already has a virtual screen on this PC. Switch it on there, and Valkyr uses it" : e == 7 ? "Nobody clicked \"Yes\" on the PC within two minutes, so nothing was changed. Try again" : e ? "That did not work. Nothing was changed" : ""; }
 
 // ---- and this runs once, as administrator, after the owner said yes ----

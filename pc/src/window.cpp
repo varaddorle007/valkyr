@@ -79,7 +79,7 @@ static void drawMain(float w, float h) {
     if (s2Can) { LONG q = s2Busy; toggle(X, y, W2, L"Phone as a second screen", q == 1 ? W(L"Fetching the screen driver (0.2 MB)\x2026") : q == 2 ? W(L"Say yes to Windows now.") : q ? W(L"Taking it off again\x2026") : !s2Err.empty() ? s2Err : s2On ? W(L"Ready. Choose \"A second monitor\" on the phone.") : W(L"Adds a small free screen driver. Asks once."), q ? q != 3 : s2On, 24, [] { s2Go(s2On); }); y += 66; }
     toggle(X, y, W2, L"Answer AI agents from the phone", agErr.empty() ? L"Claude, Codex, Antigravity ask there too." : agErr, agOn, 23, [] { S e; hooks::set(!agOn, e); agErr = wide(e); }); y += 66;
     if (hpLap) { toggle(X, y, W2, L"Colour the laptop keyboard", L"Windows asks for permission once.", lapOn, 22, [] { askAdmin(win, !lapOn); }); y += 66; } text(L"GOOD TO KNOW", X, y + 12, 13, DIM, -1, true); y = para(L"Close this window whenever you like. Valkyr keeps waiting for the phone; its icon is near the clock.", X, y + 28, 14.5f, DIM, W2); if (y < h - 130) y = para(L"For more lights (keyboards, fans, memory), start the free program OpenRGB and switch on its SDK Server. Valkyr finds it by itself.", X, y + 10, 14.5f, DIM, W2);
-    text(L"Version 1.3", w - 46, h - 40, 12, FAINT, 1);
+    text(L"Version 1.3.1", w - 46, h - 40, 12, FAINT, 1);
 }
 static void drawAsk(float w, float h) {
     { GraphicsPath p; cutp(p, 18, 18, w - 36, h - 36, 14); grad(p, 18, h - 36, 0xFF0B0D11, 0xFF14181E); Pen q(Color(0xFF030405), 2); g->DrawPath(&q, &p); } float m = w / 2; text(askName + L" wants to connect", m, 56, 22, TXT, 0, true, w - 90); text(L"Does the phone show the same number?", m, 88, 16, DIM, 0); well(m - 150, 110, 300, 84, 12); text(askCode.substr(0, 3) + L" " + askCode.substr(3), m, 154, 54, TXT, 0, true);
